@@ -2,7 +2,7 @@
 
 A fast-paced **real-time multiplayer** word chain game playable on desktop and mobile. Built with a modern TypeScript monorepo: **React 19 + Vite + Material You (Material 3)** on the frontend, and **Fastify 5 + Typed Socket.IO + Zod** with an instant in-memory English dictionary on the backend.
 
-🔗 **Live Demo: [wordduels.vercel.app](https://wordduels.vercel.app)**
+🔗 **Beta Live Demo: [wordduels-beta.vercel.app](https://wordduels-beta.vercel.app)** • **Stable (v1): [wordduels.vercel.app](https://wordduels.vercel.app)**
 
 > [!NOTE]
 > You are viewing the **`beta` (`2.0.0-beta.1`)** branch. The original v1 build remains on `main` until v2.0 (including the Material You Android app and global leaderboards) is complete and verified.
@@ -39,6 +39,7 @@ A fast-paced **real-time multiplayer** word chain game playable on desktop and m
 | Monorepo | npm workspaces + TypeScript + Biome + Vitest |
 | Shared Contracts | `@wordduel/shared` (TypeScript types, Zod schemas, scoring rules) |
 | Frontend (`apps/web`) | React 19 + Vite + Tailwind CSS v4 + `@material/material-color-utilities` (Material You) |
+| Android (`apps/android`) | Kotlin + Jetpack Compose + Material 3 (`dynamicColorScheme`) + `socket.io-client` |
 | Backend (`apps/server`) | Node.js 22+ + Fastify 5 + Typed Socket.IO 4.8 + Zod |
 | Dictionary | Bundled in-memory English word set (`an-array-of-english-words`) + LRU-cached async definition lookup (`freedictionaryapi.com` / `dictionaryapi.dev`) |
 | Hosting | Frontend on **Vercel** • Backend container on **Dokploy** (`Dockerfile` + `/healthz`) |
@@ -56,7 +57,8 @@ wordduel/
 │   └── shared/               # Shared Socket.IO contracts, Zod schemas, scoring
 └── apps/
     ├── server/               # Fastify + Socket.IO server, dictionary, room engine
-    └── web/                  # Material You React + Vite web client
+    ├── web/                  # Material You React + Vite web client
+    └── android/              # Material You Kotlin + Jetpack Compose Android app
 ```
 
 ---
