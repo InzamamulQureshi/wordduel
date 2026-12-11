@@ -404,8 +404,6 @@ private fun WordDuelAppContent(
     if (aboutOpen) {
         AboutDialog(
             connected = state.connected,
-            serverUrl = state.serverUrl,
-            onUpdateServerUrl = viewModel::updateServerUrl,
             onDismiss = { aboutOpen = false },
         )
     }
