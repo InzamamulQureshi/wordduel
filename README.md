@@ -1,40 +1,23 @@
-# ⚔️ Word Duel
+# ⚔️ Word Duel (v2.0.0-beta.1)
 
-A fast-paced **real-time multiplayer** word chain game playable in the browser. Each player plays from their own phone. Built with vanilla HTML, CSS, JavaScript, and Node.js.
+A fast-paced **real-time multiplayer** word chain game playable on desktop and mobile. Built with a modern TypeScript monorepo: **React 19 + Vite + Material You (Material 3)** on the frontend, and **Fastify 5 + Typed Socket.IO + Zod** with an instant in-memory English dictionary on the backend.
 
 🔗 **Live Demo: [wordduels.vercel.app](https://wordduels.vercel.app)**
+
+> [!NOTE]
+> You are viewing the **`beta` (`2.0.0-beta.1`)** branch. The original v1 build remains on `main` until v2.0 (including the Material You Android app and global leaderboards) is complete and verified.
 
 ---
 
 ## 🎮 How to Play
 
-- One player creates a room and shares the **5-letter room code**
-- The other player joins from their own phone
-- Players take turns entering real English words
-- Each word must **start with the last letter** of the previous word
-  - Example: `tiger` → `rabbit` → `thorn` → `night`
-- The game ends when the **timer runs out** — highest score wins
-- You **lose points or get eliminated** if you:
-  - Use the wrong starting letter
-  - Repeat a word that was already played
-  - Enter a word that isn't real English
-  - Run out of time on your turn
-
----
-
-## ✨ Features
-
-- 🌐 **Real-time multiplayer** — each player on their own device, synced live via WebSockets
-- 🏠 **Room system** — create a room, get a code, share it with your opponent
-- ⏱️ **Turn timer** — 10, 15, 20, or 30 seconds per turn. Bar turns red as time runs low
-- 🕐 **Game duration** — choose 2, 5, or 10 minutes (or custom). Game ends by score when time runs out
-- 🏆 **Points-based scoring** — longer and rarer words score more points
-- ☠️ **Two mistake modes** — Elimination (one mistake ends the game) or Penalty (−3 points, game continues)
-- 🤝 **Mutual end game** — either player can request to end early; opponent must agree
-- 📖 **Dictionary validation** — every word checked against the Datamuse API
-- 🎨 **Retro arcade theme** — dark UI with neon colors and glowing effects
-- 📜 **Word log** — every word played shown with points, color-coded by player
-- 📱 **Mobile friendly** — designed to work on any phone browser
+- **Word Chain Basics**: Open with any valid English word (2+ letters, A–Z only). Every subsequent word must start with the **last letter** of the previous word (e.g. `tiger` → `rabbit` → `thorn` → `night`), with no repeated words.
+- **Multiplayer**: Create a 5-character room (or share the invite link `?room=XXXXX`) and play turn-by-turn. If a match clock is set (`2m`, `5m`, `10m`, or custom), highest score at time-out wins.
+- **Solo Endless**: Practice solo with no match clock to beat your personal best score and longest word chain.
+- **Mistake Modes**:
+  - **Elimination**: One mistake (wrong starting letter, repeated word, unrecognized word, or turn timeout) ends the match immediately.
+  - **Penalty**: Deducts **3 points** (floored at 0) and passes the turn.
+- **Match Controls**: Mutual early end game, in-room rematches, and **25-second reconnect protection** if your connection drops briefly or you switch apps on mobile.
 
 ---
 
@@ -42,12 +25,10 @@ A fast-paced **real-time multiplayer** word chain game playable in the browser. 
 
 | Word length | Points |
 |---|---|
-| 1–3 letters | 1 pt |
-| 4 letters | 1 pt |
-| 5–6 letters | 2 pts (+1 bonus) |
-| 7+ letters | length − 3 + 3 bonus |
-
-Longer words = more points. Use big words to dominate.
+| 2–4 letters | 1 pt |
+| 5 letters | 3 pts (`2 + 1 bonus`) |
+| 6 letters | 4 pts (`3 + 1 bonus`) |
+| 7+ letters | `(length − 3) + 3 bonus` |
 
 ---
 
@@ -55,82 +36,65 @@ Longer words = more points. Use big words to dominate.
 
 | Layer | Tech |
 |---|---|
-| Frontend | HTML, CSS, JavaScript (vanilla) |
-| Backend | Node.js + Express + Socket.io |
-| Dictionary | [Datamuse API](https://api.datamuse.com) |
-| Frontend Hosting | [Vercel](https://vercel.com) |
-| Backend Hosting | [Gamerjagdish Cloud](http://inzamamulqureshi-wordduel-42sr1k-09aed1-72-60-220-75.sslip.io) |
-| Fonts | [Google Fonts](https://fonts.google.com) — Press Start 2P, VT323 |
-
----
-
-## 🚀 Run Locally
-
-### Frontend
-No build steps needed — just open the file.
-
-```bash
-git clone https://github.com/YOUR_USERNAME/wordduel.git
-cd wordduel
-```
-
-Open `index.html` in any browser.
-
-### Backend
-```bash
-cd wordduel
-npm install
-node server.js
-```
-
-Then update `SERVER_URL` in `index.html` to `http://localhost:3001`.
-
-> ⚠️ Multiplayer requires both the frontend and backend to be running. Dictionary checks require an internet connection.
+| Monorepo | npm workspaces + TypeScript + Biome + Vitest |
+| Shared Contracts | `@wordduel/shared` (TypeScript types, Zod schemas, scoring rules) |
+| Frontend (`apps/web`) | React 19 + Vite + Tailwind CSS v4 + `@material/material-color-utilities` (Material You) |
+| Backend (`apps/server`) | Node.js 22+ + Fastify 5 + Typed Socket.IO 4.8 + Zod |
+| Dictionary | Bundled in-memory English word set (`an-array-of-english-words`) + LRU-cached async definition lookup (`freedictionaryapi.com` / `dictionaryapi.dev`) |
+| Hosting | Frontend on **Vercel** • Backend container on **Dokploy** (`Dockerfile` + `/healthz`) |
 
 ---
 
 ## 📁 Project Structure
 
-```
+```text
 wordduel/
-├── index.html     # frontend — markup, styles, and client-side logic
-├── server.js      # backend — rooms, game logic, real-time sync
-├── package.json   # Node.js dependencies
-└── README.md
+├── Dockerfile                # Multi-stage backend container for Dokploy
+├── vercel.json               # Vercel build & SPA rewrite config for apps/web
+├── biome.json                # Unified lint + format rules
+├── packages/
+│   └── shared/               # Shared Socket.IO contracts, Zod schemas, scoring
+└── apps/
+    ├── server/               # Fastify + Socket.IO server, dictionary, room engine
+    └── web/                  # Material You React + Vite web client
 ```
 
 ---
 
-## 🧠 Origin
+## 🚀 Run Locally
 
-This project started as a **Java command-line mini project** for a first-year programming course, then was rebuilt as a browser game, and then upgraded to full real-time multiplayer. The core game logic is the same across all versions — the web version adds live sync, rooms, a points system, and a visual interface.
+```bash
+git clone -b beta https://github.com/InzamamulQureshi/wordduel.git
+cd wordduel
+npm install
+npm run dev
+```
 
-The original Java version uses:
-- `Scanner` for keyboard input
-- `HashSet` to track used words
-- `while` loop for the game loop
-- Static methods for modular structure
+- Frontend runs at `http://localhost:5173` (proxying `/socket.io`, `/api`, and `/healthz` to `http://localhost:3001`).
+- Backend runs at `http://localhost:3001`.
+
+### Useful Scripts
+
+```bash
+npm run lint        # Biome lint & format check
+npm run typecheck   # TypeScript check across all workspaces
+npm run test        # Vitest suite (shared + server integration tests)
+npm run build       # Production build for shared, server, and web
+```
 
 ---
 
-## 🤝 Contributing
+## ☁️ Deployment Environment Variables
 
-Pull requests are welcome! Some ideas:
+### Backend (Dokploy)
+- `PORT=3001`
+- `CORS_ORIGIN=https://wordduels.vercel.app,http://localhost:5173` (comma-separated allowed origins)
 
-- [ ] More than 2 players per room
-- [ ] Spectator mode
-- [ ] Single player vs a bot
-- [ ] Sound effects
-- [ ] Global leaderboard
-- [ ] Custom word categories (animals only, countries only, etc.)
-- [ ] Rematch without leaving the room
+### Frontend (Vercel)
+- `VITE_SERVER_URL=https://your-dokploy-backend-domain`
 
 ---
 
 ## 📜 License
 
-MIT License — free to use, modify, and distribute.
-
----
-
-<p align="center">⚠️ Made with Claude Sonnet 4.6</p>
+MIT License — © 2026 Inzamamul Qureshi.

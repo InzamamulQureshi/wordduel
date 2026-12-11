@@ -1,13 +1,26 @@
 {
-  "name": "wordduel-server",
-  "version": "1.0.0",
-  "main": "server.js",
+  "name": "wordduel",
+  "version": "2.0.0-beta.1",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
   "scripts": {
-    "start": "node server.js"
+    "dev": "concurrently -n server,web -c cyan,magenta \"npm run dev:server\" \"npm run dev:web\"",
+    "dev:server": "npm --workspace=@wordduel/server run dev",
+    "dev:web": "npm --workspace=@wordduel/web run dev",
+    "build": "npm --workspace=@wordduel/shared run build && npm --workspace=@wordduel/server run build && npm --workspace=@wordduel/web run build",
+    "test": "npm --workspace=@wordduel/shared run test && npm --workspace=@wordduel/server run test",
+    "typecheck": "npm --workspace=@wordduel/shared run typecheck && npm --workspace=@wordduel/server run typecheck && npm --workspace=@wordduel/web run typecheck",
+    "lint": "biome check packages apps"
   },
-  "dependencies": {
-    "cors": "^2.8.6",
-    "express": "^4.22.2",
-    "socket.io": "^4.8.3"
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.4",
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  },
+  "engines": {
+    "node": ">=22.0.0"
   }
 }

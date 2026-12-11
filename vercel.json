@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.co/vercel.json",
+  "buildCommand": "npm --workspace=@wordduel/shared run build && npm --workspace=@wordduel/web run build",
+  "outputDirectory": "apps/web/dist",
+  "installCommand": "npm install",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
