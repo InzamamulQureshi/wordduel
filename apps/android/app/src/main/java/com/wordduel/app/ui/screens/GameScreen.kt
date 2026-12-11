@@ -1,5 +1,17 @@
 package com.wordduel.app.ui.screens
 
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -105,6 +117,11 @@ fun GameScreen(
         1f
     }
     val isLowTurn = state.turnSeconds > 0 && turnRemainingSec in 1..5
+    val smoothTurnFraction by animateFloatAsState(
+        targetValue = turnFraction,
+        animationSpec = tween(durationMillis = 100, easing = LinearEasing),
+        label = "turnProgress",
+    )
 
     LaunchedEffect(isMyTurn, turnRemainingSec, state.turnEndsAt) {
         if (isMyTurn && state.turnSeconds > 0 && state.turnEndsAt != null && turnRemainingSec in 1..5) {
@@ -210,7 +227,7 @@ fun GameScreen(
                     }
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
-                        progress = { turnFraction },
+                        progress = { smoothTurnFraction },
                         color = if (isLowTurn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
@@ -265,19 +282,21 @@ fun GameScreen(
         }
 
         // Opponent disconnect notice
-        state.opponentConnectionNotice?.let { notice ->
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Text(
-                    text = notice,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                )
+        AnimatedVisibility(visible = state.opponentConnectionNotice != null) {
+            state.opponentConnectionNotice?.let { notice ->
+                Surface(
+                    shape = RoundedCornerShape(16.dp),
+                    color = MaterialTheme.colorScheme.tertiaryContainer,
+                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = notice,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    )
+                }
             }
         }
 
@@ -285,9 +304,16 @@ fun GameScreen(
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
         ) {
-            if (state.lastWord.isNotEmpty()) {
+            AnimatedContent(
+                targetState = state.lastWord,
+                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                label = "lastWordTransition",
+            ) { lastWord ->
+            if (lastWord.isNotEmpty()) {
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -303,7 +329,7 @@ fun GameScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = state.lastWord.uppercase(),
+                            text = lastWord.uppercase(),
                             style = MaterialTheme.typography.headlineSmall,
                             fontWeight = FontWeight.ExtraBold,
                         )
@@ -354,6 +380,7 @@ fun GameScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }
             }
         }
 
@@ -421,7 +448,7 @@ fun GameScreen(
                     }
                 }
 
-                if (state.penaltyFlash.isNotEmpty()) {
+                AnimatedVisibility(visible = state.penaltyFlash.isNotEmpty()) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
@@ -586,16 +613,22 @@ private fun ScoreCard(
     useTertiary: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    val containerColor = when {
-        active && useTertiary -> MaterialTheme.colorScheme.tertiaryContainer
-        active -> MaterialTheme.colorScheme.primaryContainer
-        else -> MaterialTheme.colorScheme.surfaceContainer
-    }
-    val contentColor = when {
-        active && useTertiary -> MaterialTheme.colorScheme.onTertiaryContainer
-        active -> MaterialTheme.colorScheme.onPrimaryContainer
-        else -> MaterialTheme.colorScheme.onSurface
-    }
+    val containerColor by animateColorAsState(
+        targetValue = when {
+            active && useTertiary -> MaterialTheme.colorScheme.tertiaryContainer
+            active -> MaterialTheme.colorScheme.primaryContainer
+            else -> MaterialTheme.colorScheme.surfaceContainer
+        },
+        label = "scoreCardBg",
+    )
+    val contentColor by animateColorAsState(
+        targetValue = when {
+            active && useTertiary -> MaterialTheme.colorScheme.onTertiaryContainer
+            active -> MaterialTheme.colorScheme.onPrimaryContainer
+            else -> MaterialTheme.colorScheme.onSurface
+        },
+        label = "scoreCardFg",
+    )
     val borderColor = if (useTertiary) {
         MaterialTheme.colorScheme.tertiary
     } else {
