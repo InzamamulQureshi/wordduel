@@ -1,10 +1,18 @@
 package com.wordduel.app.ui.screens
 
 import android.content.Intent
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -42,6 +50,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wordduel.app.data.GameMode
+import com.wordduel.app.ui.components.PulsingDot
+import com.wordduel.app.ui.components.pressScale
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -67,6 +77,7 @@ fun WaitingScreen(
     Card(
         shape = RoundedCornerShape(28.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -80,12 +91,21 @@ fun WaitingScreen(
                 color = MaterialTheme.colorScheme.secondaryContainer,
                 contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
             ) {
-                Text(
-                    text = "WAITING FOR OPPONENT",
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = FontWeight.Bold,
+                Row(
                     modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
-                )
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    PulsingDot(
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        size = 8.dp,
+                    )
+                    Text(
+                        text = "WAITING FOR OPPONENT",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
             }
 
             Spacer(Modifier.height(22.dp))
@@ -96,19 +116,26 @@ fun WaitingScreen(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
-            Spacer(Modifier.height(6.dp))
-
-            Text(
-                text = roomCode,
-                style = MaterialTheme.typography.displaySmall.copy(
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 6.sp,
-                ),
-                color = MaterialTheme.colorScheme.primary,
-            )
-
             Spacer(Modifier.height(10.dp))
+
+            Surface(
+                shape = RoundedCornerShape(22.dp),
+                color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+            ) {
+                Text(
+                    text = roomCode,
+                    style = MaterialTheme.typography.displaySmall.copy(
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.ExtraBold,
+                        letterSpacing = 6.sp,
+                    ),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 14.dp),
+                )
+            }
+
+            Spacer(Modifier.height(12.dp))
 
             val durationText = if (gameDuration > 0) "${gameDuration / 60}m match" else "Unlimited"
             val turnText = if (turnSeconds > 0) "${turnSeconds}s turn" else "No turn timer"
@@ -120,6 +147,9 @@ fun WaitingScreen(
 
             Spacer(Modifier.height(24.dp))
 
+            val copyInteraction = remember { MutableInteractionSource() }
+            val shareInteraction = remember { MutableInteractionSource() }
+
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -129,15 +159,28 @@ fun WaitingScreen(
                         clipboard.setText(AnnotatedString(roomCode))
                         copied = true
                     },
+                    interactionSource = copyInteraction,
                     shape = RoundedCornerShape(50),
+                    modifier = Modifier.pressScale(copyInteraction),
                 ) {
-                    Icon(
-                        imageVector = if (copied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
-                        contentDescription = null,
-                        modifier = Modifier.size(18.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(if (copied) "Copied!" else "Copy Code", fontWeight = FontWeight.SemiBold)
+                    AnimatedContent(
+                        targetState = copied,
+                        transitionSpec = { (fadeIn() + scaleIn(initialScale = 0.85f)) togetherWith fadeOut() },
+                        label = "copyState",
+                    ) { isCopied ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Icon(
+                                imageVector = if (isCopied) Icons.Rounded.Check else Icons.Rounded.ContentCopy,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = if (isCopied) "Copied!" else "Copy Code",
+                                fontWeight = FontWeight.SemiBold,
+                            )
+                        }
+                    }
                 }
 
                 FilledTonalButton(
@@ -152,7 +195,9 @@ fun WaitingScreen(
                         }
                         context.startActivity(Intent.createChooser(sendIntent, "Share Room Invite"))
                     },
+                    interactionSource = shareInteraction,
                     shape = RoundedCornerShape(50),
+                    modifier = Modifier.pressScale(shareInteraction),
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Share,
@@ -164,7 +209,7 @@ fun WaitingScreen(
                 }
             }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
 
             TextButton(onClick = onCancel) {
                 Icon(

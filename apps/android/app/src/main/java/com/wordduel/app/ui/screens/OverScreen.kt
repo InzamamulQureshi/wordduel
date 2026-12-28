@@ -1,5 +1,10 @@
 package com.wordduel.app.ui.screens
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -24,15 +29,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wordduel.app.data.GameUiState
 import com.wordduel.app.data.RematchStatus
+import com.wordduel.app.ui.components.AnimatedCounterText
 import com.wordduel.app.ui.components.WordLogCard
+import com.wordduel.app.ui.components.pressScale
 
 @Composable
 fun OverScreen(
@@ -44,10 +54,24 @@ fun OverScreen(
     val isSolo = result.isSolo
     val soloScore = result.scores.firstOrNull()?.score ?: state.players.firstOrNull()?.points ?: 0
 
+    // Celebratory entrance pop
+    val heroScale = remember { Animatable(0.86f) }
+    LaunchedEffect(result) {
+        heroScale.snapTo(0.86f)
+        heroScale.animateTo(
+            targetValue = 1f,
+            animationSpec = spring(
+                dampingRatio = Spring.DampingRatioMediumBouncy,
+                stiffness = Spring.StiffnessLow,
+            ),
+        )
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Card(
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -101,6 +125,10 @@ fun OverScreen(
                     fontWeight = FontWeight.ExtraBold,
                     color = MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Center,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = heroScale.value
+                        scaleY = heroScale.value
+                    },
                 )
 
                 Spacer(Modifier.height(6.dp))
@@ -118,6 +146,10 @@ fun OverScreen(
                         shape = RoundedCornerShape(50),
                         color = MaterialTheme.colorScheme.primaryContainer,
                         contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        modifier = Modifier.graphicsLayer {
+                            scaleX = heroScale.value
+                            scaleY = heroScale.value
+                        },
                     ) {
                         Row(
                             modifier = Modifier.padding(horizontal = 14.dp, vertical = 6.dp),
@@ -171,6 +203,9 @@ fun OverScreen(
 
                 Spacer(Modifier.height(20.dp))
 
+                val rematchInteraction = remember { MutableInteractionSource() }
+                val menuInteraction = remember { MutableInteractionSource() }
+
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -179,10 +214,12 @@ fun OverScreen(
                         onClick = onRematch,
                         enabled = state.rematchStatus != RematchStatus.PENDING &&
                             state.rematchStatus != RematchStatus.DECLINED,
+                        interactionSource = rematchInteraction,
                         shape = RoundedCornerShape(50),
                         modifier = Modifier
                             .weight(1f)
-                            .height(50.dp),
+                            .height(50.dp)
+                            .pressScale(rematchInteraction),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Refresh,
@@ -203,10 +240,12 @@ fun OverScreen(
 
                     FilledTonalButton(
                         onClick = onMainMenu,
+                        interactionSource = menuInteraction,
                         shape = RoundedCornerShape(50),
                         modifier = Modifier
                             .weight(1f)
-                            .height(50.dp),
+                            .height(50.dp)
+                            .pressScale(menuInteraction),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.Home,
@@ -253,6 +292,14 @@ private fun FinalScoreBox(
         } else {
             MaterialTheme.colorScheme.onSurface
         },
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (highlighted) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+        ),
     ) {
         Column(
             modifier = Modifier.padding(14.dp),
@@ -264,10 +311,14 @@ private fun FinalScoreBox(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = score.toString(),
+            AnimatedCounterText(
+                count = score,
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.ExtraBold,
+                color = if (highlighted) {
+                    MaterialTheme.colorScheme.onPrimaryContainer
+                } else {
+                    MaterialTheme.colorScheme.onSurface
+                },
             )
         }
     }

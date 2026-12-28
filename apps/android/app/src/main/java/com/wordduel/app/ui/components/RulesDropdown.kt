@@ -1,15 +1,20 @@
 package com.wordduel.app.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -31,13 +36,18 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun RulesDropdown(modifier: Modifier = Modifier) {
     var expanded by remember { mutableStateOf(false) }
-    val rotation by animateFloatAsState(if (expanded) 180f else 0f, label = "rulesChevron")
+    val rotation by animateFloatAsState(
+        targetValue = if (expanded) 180f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+        label = "rulesChevron",
+    )
 
     Card(
         modifier = modifier.fillMaxWidth(),
@@ -45,6 +55,7 @@ fun RulesDropdown(modifier: Modifier = Modifier) {
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
         ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column {
             Row(
@@ -65,7 +76,7 @@ fun RulesDropdown(modifier: Modifier = Modifier) {
                         Icon(
                             imageVector = Icons.Rounded.MenuBook,
                             contentDescription = null,
-                            modifier = Modifier.size(20.dp),
+                            modifier = Modifier.size(19.dp),
                         )
                     }
                 }
@@ -91,20 +102,24 @@ fun RulesDropdown(modifier: Modifier = Modifier) {
                 )
             }
 
-            AnimatedVisibility(visible = expanded) {
+            AnimatedVisibility(
+                visible = expanded,
+                enter = expandVertically(spring(stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
                 ) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     RuleSection(
                         title = "1. Word Chain Basics",
                         bullets = listOf(
-                            "Enter any valid English word (2+ letters, A-Z only) to start.",
-                            "Every next word must start with the last letter of the previous word (e.g. tiger → rabbit → thorn).",
+                            "Enter any valid English word (2+ letters, A–Z only) to open the chain.",
+                            "Every next word must start with the last letter of the previous word: tiger → rabbit → thorn → night.",
                             "Words cannot be repeated within the same match.",
                         ),
                     )
@@ -112,33 +127,80 @@ fun RulesDropdown(modifier: Modifier = Modifier) {
                     RuleSection(
                         title = "2. Mistakes & Timers",
                         bullets = listOf(
-                            "A mistake occurs on a wrong starting letter, repeated word, unknown word, or turn timeout.",
-                            "Elimination: 1 mistake ends the match immediately.",
-                            "Penalty: Deducts 3 points (min 0) and passes the turn.",
+                            "A mistake occurs on a wrong starting letter, repeated word, unrecognized word, or turn timeout.",
+                            "Elimination Mode: 1 mistake ends the match immediately.",
+                            "Penalty Mode: Deducts 3 points (floored at 0) and passes the turn.",
                             "Match Clock (Multiplayer): Highest score when time ends wins; ties draw.",
                         ),
                     )
 
-                    RuleSection(
-                        title = "3. Scoring Formula",
-                        bullets = listOf(
-                            "2–4 letters: 1 pt",
-                            "5 letters: 3 pts (+1 bonus)",
-                            "6 letters: 4 pts (+1 bonus)",
-                            "7+ letters: (length − 3) + 3 bonus",
-                        ),
-                    )
+                    // 2x2 Scoring Tier Grid matching apps/web LobbyScreen
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(
+                            text = "3. SCORING FORMULA",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            ScoreTierTile("2–4 letters", "1 pt", Modifier.weight(1f))
+                            ScoreTierTile("5 letters", "3 pts (+1)", Modifier.weight(1f))
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            ScoreTierTile("6 letters", "4 pts (+1)", Modifier.weight(1f))
+                            ScoreTierTile("7+ letters", "(len−3)+3", Modifier.weight(1f))
+                        }
+                    }
 
                     RuleSection(
                         title = "4. Match Controls",
                         bullets = listOf(
-                            "Mutual End Game lets players settle early by score.",
-                            "Rematch restarts inside the same room without re-entering codes.",
-                            "Reconnect Protection holds your seat for 25s if your connection drops.",
+                            "Mutual End Game lets either multiplayer player propose ending early by score.",
+                            "Rematch restarts inside the same room without re-entering a code.",
+                            "Reconnect Protection holds your seat for 25 seconds if your connection drops.",
                         ),
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun ScoreTierTile(
+    lengthLabel: String,
+    pointsLabel: String,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        modifier = modifier,
+        shape = RoundedCornerShape(14.dp),
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = lengthLabel,
+                style = MaterialTheme.typography.bodySmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                text = pointsLabel,
+                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.primary,
+            )
         }
     }
 }

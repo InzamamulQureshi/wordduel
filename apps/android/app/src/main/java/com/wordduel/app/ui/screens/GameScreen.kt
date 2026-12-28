@@ -4,15 +4,25 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +52,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -54,6 +65,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontFamily
@@ -63,7 +77,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.wordduel.app.data.GameMode
 import com.wordduel.app.data.GameUiState
+import com.wordduel.app.ui.components.AnimatedCounterText
 import com.wordduel.app.ui.components.WordLogCard
+import com.wordduel.app.ui.components.pressScale
+import com.wordduel.app.ui.components.rememberShakeTranslationX
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
 
@@ -109,6 +126,8 @@ fun GameScreen(
         }
     }
 
+    val shakeX = rememberShakeTranslationX(state.wordError.ifEmpty { state.penaltyFlash })
+
     val turnRemainingMs = state.turnEndsAt?.let { (it - now).coerceAtLeast(0L) } ?: 0L
     val turnRemainingSec = ceil(turnRemainingMs / 1000.0).toInt()
     val turnFraction = if (state.turnSeconds > 0 && state.turnEndsAt != null) {
@@ -121,6 +140,21 @@ fun GameScreen(
         targetValue = turnFraction,
         animationSpec = tween(durationMillis = 100, easing = LinearEasing),
         label = "turnProgress",
+    )
+    val timerColor by animateColorAsState(
+        targetValue = if (isLowTurn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        label = "timerColor",
+    )
+
+    val pulseTransition = rememberInfiniteTransition(label = "lowTurnPulse")
+    val lowTurnAlpha by pulseTransition.animateFloat(
+        initialValue = 1f,
+        targetValue = 0.45f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(420, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "lowTurnAlpha",
     )
 
     LaunchedEffect(isMyTurn, turnRemainingSec, state.turnEndsAt) {
@@ -137,6 +171,26 @@ fun GameScreen(
         ((state.gameEndsAt - now).coerceAtLeast(0L).toFloat() / (state.gameDuration * 1000f)).coerceIn(0f, 1f)
     } else {
         1f
+    }
+    val smoothGameFraction by animateFloatAsState(
+        targetValue = gameFraction,
+        animationSpec = tween(durationMillis = 100, easing = LinearEasing),
+        label = "gameProgress",
+    )
+
+    // Bounce scale when expected starting letter changes
+    val startTileScale = remember { Animatable(1f) }
+    LaunchedEffect(state.expectedStart, state.round) {
+        if (state.expectedStart.isNotEmpty()) {
+            startTileScale.snapTo(1.16f)
+            startTileScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                ),
+            )
+        }
     }
 
     val submitAction = {
@@ -157,6 +211,7 @@ fun GameScreen(
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) {
                     Row(
@@ -191,7 +246,9 @@ fun GameScreen(
                     }
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
-                        progress = { gameFraction },
+                        progress = { smoothGameFraction },
+                        strokeCap = StrokeCap.Round,
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(6.dp),
@@ -205,6 +262,7 @@ fun GameScreen(
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Row(
@@ -222,13 +280,15 @@ fun GameScreen(
                             text = "${turnRemainingSec}s",
                             style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
                             fontWeight = FontWeight.ExtraBold,
-                            color = if (isLowTurn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                            color = timerColor,
+                            modifier = Modifier.alpha(if (isLowTurn) lowTurnAlpha else 1f),
                         )
                     }
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
                         progress = { smoothTurnFraction },
-                        color = if (isLowTurn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        strokeCap = StrokeCap.Round,
+                        color = timerColor,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -282,7 +342,11 @@ fun GameScreen(
         }
 
         // Opponent disconnect notice
-        AnimatedVisibility(visible = state.opponentConnectionNotice != null) {
+        AnimatedVisibility(
+            visible = state.opponentConnectionNotice != null,
+            enter = expandVertically() + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
+        ) {
             state.opponentConnectionNotice?.let { notice ->
                 Surface(
                     shape = RoundedCornerShape(16.dp),
@@ -304,93 +368,128 @@ fun GameScreen(
         Card(
             shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
             modifier = Modifier
                 .fillMaxWidth()
                 .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
         ) {
             AnimatedContent(
                 targetState = state.lastWord,
-                transitionSpec = { fadeIn() togetherWith fadeOut() },
+                transitionSpec = {
+                    (fadeIn(tween(200)) + scaleIn(initialScale = 0.96f)) togetherWith fadeOut(tween(150))
+                },
                 label = "lastWordTransition",
             ) { lastWord ->
-            if (lastWord.isNotEmpty()) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = "LAST WORD",
-                            style = MaterialTheme.typography.labelSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Text(
-                            text = lastWord.uppercase(),
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
-                        if (state.lastDefinition.isNotEmpty()) {
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = state.lastDefinition,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-
-                    Surface(
-                        shape = RoundedCornerShape(18.dp),
-                        color = MaterialTheme.colorScheme.primaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                        modifier = Modifier.size(62.dp),
+                if (lastWord.isNotEmpty()) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Column(
-                            horizontalAlignment = Alignment.CenterHorizontally,
-                            verticalArrangement = Arrangement.Center,
-                        ) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "START",
+                                text = "LAST WORD",
                                 style = MaterialTheme.typography.labelSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                             Text(
-                                text = state.expectedStart.uppercase(),
+                                text = lastWord.uppercase(),
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.ExtraBold,
                             )
+                            if (state.lastDefinition.isNotEmpty()) {
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    text = state.lastDefinition,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 2,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                            }
+                        }
+
+                        Surface(
+                            shape = RoundedCornerShape(18.dp),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                            modifier = Modifier
+                                .size(62.dp)
+                                .graphicsLayer {
+                                    scaleX = startTileScale.value
+                                    scaleY = startTileScale.value
+                                },
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Center,
+                            ) {
+                                Text(
+                                    text = "START",
+                                    style = MaterialTheme.typography.labelSmall,
+                                )
+                                Text(
+                                    text = state.expectedStart.uppercase(),
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.ExtraBold,
+                                )
+                            }
                         }
                     }
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(18.dp),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Text(
+                            text = "First word — enter any real English word!",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
-            } else {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(18.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        text = "First word — enter any real English word!",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
             }
         }
 
         // Word Input Card
         val activeName = state.players.firstOrNull { it.id == state.currentPlayer }?.name ?: "opponent"
+        val inputCardBorder by animateColorAsState(
+            targetValue = if (isMyTurn) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.outlineVariant
+            },
+            label = "inputCardBorder",
+        )
+        val turnPillBg by animateColorAsState(
+            targetValue = if (isMyTurn) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.surfaceContainerHighest
+            },
+            label = "turnPillBg",
+        )
+        val turnPillFg by animateColorAsState(
+            targetValue = if (isMyTurn) {
+                MaterialTheme.colorScheme.onPrimary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            label = "turnPillFg",
+        )
+
         Card(
             shape = RoundedCornerShape(28.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-            border = if (isMyTurn) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
-            modifier = Modifier.fillMaxWidth(),
+            border = BorderStroke(if (isMyTurn) 2.dp else 1.dp, inputCardBorder),
+            modifier = Modifier
+                .fillMaxWidth()
+                .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
         ) {
             Column(
                 modifier = Modifier.padding(16.dp),
@@ -403,16 +502,8 @@ fun GameScreen(
                 ) {
                     Surface(
                         shape = RoundedCornerShape(50),
-                        color = if (isMyTurn) {
-                            MaterialTheme.colorScheme.primary
-                        } else {
-                            MaterialTheme.colorScheme.surfaceContainerHighest
-                        },
-                        contentColor = if (isMyTurn) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
+                        color = turnPillBg,
+                        contentColor = turnPillFg,
                     ) {
                         Text(
                             text = when {
@@ -448,7 +539,11 @@ fun GameScreen(
                     }
                 }
 
-                AnimatedVisibility(visible = state.penaltyFlash.isNotEmpty()) {
+                AnimatedVisibility(
+                    visible = state.penaltyFlash.isNotEmpty(),
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut(),
+                ) {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.errorContainer,
@@ -464,8 +559,11 @@ fun GameScreen(
                     }
                 }
 
+                val submitInteraction = remember { MutableInteractionSource() }
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .graphicsLayer { translationX = shakeX },
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -484,6 +582,14 @@ fun GameScreen(
                             )
                         },
                         shape = RoundedCornerShape(18.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.45f),
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                            disabledBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                        ),
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                         keyboardActions = KeyboardActions(onSend = { submitAction() }),
                         modifier = Modifier.weight(1f),
@@ -492,8 +598,11 @@ fun GameScreen(
                     Button(
                         onClick = submitAction,
                         enabled = isMyTurn,
+                        interactionSource = submitInteraction,
                         shape = RoundedCornerShape(18.dp),
-                        modifier = Modifier.height(56.dp),
+                        modifier = Modifier
+                            .height(56.dp)
+                            .pressScale(submitInteraction),
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Send,
@@ -502,7 +611,11 @@ fun GameScreen(
                     }
                 }
 
-                if (state.wordError.isNotEmpty()) {
+                AnimatedVisibility(
+                    visible = state.wordError.isNotEmpty(),
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut(),
+                ) {
                     Text(
                         text = state.wordError,
                         style = MaterialTheme.typography.bodySmall,
@@ -521,22 +634,28 @@ fun GameScreen(
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             if (!state.isSolo) {
+                val endInteraction = remember { MutableInteractionSource() }
                 FilledTonalButton(
                     onClick = onRequestEndGame,
+                    interactionSource = endInteraction,
                     shape = RoundedCornerShape(50),
+                    modifier = Modifier.pressScale(endInteraction),
                 ) {
                     Text("Request End Match")
                 }
                 Spacer(Modifier.width(10.dp))
             }
 
+            val giveUpInteraction = remember { MutableInteractionSource() }
             Button(
                 onClick = { showGiveUpConfirm = true },
+                interactionSource = giveUpInteraction,
                 shape = RoundedCornerShape(50),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
                 ),
+                modifier = Modifier.pressScale(giveUpInteraction),
             ) {
                 Icon(
                     imageVector = Icons.Rounded.Flag,
@@ -629,11 +748,14 @@ private fun ScoreCard(
         },
         label = "scoreCardFg",
     )
-    val borderColor = if (useTertiary) {
-        MaterialTheme.colorScheme.tertiary
-    } else {
-        MaterialTheme.colorScheme.primary
-    }
+    val borderColor by animateColorAsState(
+        targetValue = when {
+            active && useTertiary -> MaterialTheme.colorScheme.tertiary
+            active -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.outlineVariant
+        },
+        label = "scoreCardBorder",
+    )
 
     Card(
         modifier = modifier,
@@ -642,7 +764,7 @@ private fun ScoreCard(
             containerColor = containerColor,
             contentColor = contentColor,
         ),
-        border = if (active) BorderStroke(2.dp, borderColor) else null,
+        border = BorderStroke(if (active) 2.dp else 1.dp, borderColor),
     ) {
         Column(
             modifier = Modifier
@@ -657,10 +779,10 @@ private fun ScoreCard(
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
-            Text(
-                text = score.toString(),
+            AnimatedCounterText(
+                count = score,
                 style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.ExtraBold,
+                color = contentColor,
             )
         }
     }
@@ -669,10 +791,9 @@ private fun ScoreCard(
 @Composable
 private fun RoundBadge(number: Int, label: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            text = number.toString(),
+        AnimatedCounterText(
+            count = number,
             style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.ExtraBold,
             color = MaterialTheme.colorScheme.primary,
         )
         Text(

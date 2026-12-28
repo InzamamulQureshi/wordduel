@@ -8,13 +8,19 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -31,7 +37,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -44,10 +49,10 @@ import androidx.compose.material.icons.rounded.LightMode
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.VolumeOff
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.WifiOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -69,6 +74,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -79,6 +85,7 @@ import com.wordduel.app.ui.screens.GameScreen
 import com.wordduel.app.ui.screens.LobbyScreen
 import com.wordduel.app.ui.screens.OverScreen
 import com.wordduel.app.ui.screens.WaitingScreen
+import com.wordduel.app.ui.theme.WordDuelAmbientBackdrop
 import com.wordduel.app.ui.theme.WordDuelTheme
 import com.wordduel.app.viewmodel.GameViewModel
 
@@ -139,169 +146,201 @@ private fun WordDuelAppContent(
         }
     }
 
-    Scaffold(
-        modifier = Modifier
-            .fillMaxSize()
-            .imePadding(),
-        snackbarHost = { SnackbarHost(snackbarHostState) },
-        topBar = {
-            TopAppBar(
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.surface,
-                ),
-                title = {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    ) {
-                        Surface(
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(36.dp),
+    WordDuelAmbientBackdrop {
+        Scaffold(
+            containerColor = Color.Transparent,
+            modifier = Modifier
+                .fillMaxSize()
+                .imePadding(),
+            snackbarHost = { SnackbarHost(snackbarHostState) },
+            topBar = {
+                TopAppBar(
+                    colors = TopAppBarDefaults.topAppBarColors(
+                        containerColor = Color.Transparent,
+                    ),
+                    title = {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Bolt,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(20.dp),
+                            Surface(
+                                shape = RoundedCornerShape(12.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(38.dp),
+                            ) {
+                                Box(contentAlignment = Alignment.Center) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Bolt,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(20.dp),
+                                    )
+                                }
+                            }
+                            Column {
+                                Text(
+                                    text = "WordDuel",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.ExtraBold,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                )
+                                Text(
+                                    text = "BETA • WORD CHAIN",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    fontWeight = FontWeight.Bold,
+                                    maxLines = 1,
                                 )
                             }
                         }
-                        Column {
-                            Text(
-                                text = "WordDuel",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.ExtraBold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
+                    },
+                    actions = {
+                        Row(
+                            modifier = Modifier.padding(end = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            TonalHeaderButton(
+                                icon = if (state.muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
+                                contentDescription = if (state.muted) "Unmute" else "Mute",
+                                active = false,
+                                onClick = viewModel::toggleMute,
+                            )
+                            TonalHeaderButton(
+                                icon = Icons.Rounded.Palette,
+                                contentDescription = "Appearance & Theme",
+                                active = themeSheetOpen,
+                                onClick = { themeSheetOpen = true },
+                            )
+                            TonalHeaderButton(
+                                icon = Icons.Rounded.Info,
+                                contentDescription = "About WordDuel",
+                                active = aboutOpen,
+                                onClick = { aboutOpen = true },
+                            )
+                        }
+                    },
+                )
+            },
+        ) { innerPadding ->
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(innerPadding),
+            ) {
+                AnimatedVisibility(
+                    visible = !state.connected,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut(),
+                ) {
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.WifiOff,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp),
                             )
                             Text(
-                                text = "BETA • WORD CHAIN",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.primary,
+                                text = if (state.reconnecting) {
+                                    "Connection lost — reconnecting to your match..."
+                                } else {
+                                    "Connecting to game server..."
+                                },
+                                style = MaterialTheme.typography.labelMedium,
                                 fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
                             )
                         }
                     }
-                },
-                actions = {
-                    IconButton(onClick = viewModel::toggleMute) {
-                        Icon(
-                            imageVector = if (state.muted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
-                            contentDescription = if (state.muted) "Unmute" else "Mute",
-                        )
-                    }
-                    IconButton(onClick = { themeSheetOpen = true }) {
-                        Icon(Icons.Rounded.Palette, contentDescription = "Appearance & Theme")
-                    }
-                    IconButton(onClick = { aboutOpen = true }) {
-                        Icon(Icons.Rounded.Info, contentDescription = "About WordDuel")
-                    }
-                },
-            )
-        },
-    ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding),
-        ) {
-            AnimatedVisibility(visible = !state.connected) {
-                Surface(
-                    shape = RoundedCornerShape(16.dp),
-                    color = MaterialTheme.colorScheme.errorContainer,
-                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 6.dp),
-                ) {
-                    Text(
-                        text = if (state.reconnecting) {
-                            "Connection lost — reconnecting to your match..."
-                        } else {
-                            "Connecting to game server..."
-                        },
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
-                    )
                 }
-            }
 
-            AnimatedContent(
-                targetState = state.screen,
-                modifier = Modifier.weight(1f),
-                transitionSpec = {
-                    val forward = targetState.ordinal >= initialState.ordinal
-                    (slideInHorizontally(
-                        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                    ) { width -> if (forward) width / 3 else -width / 3 } + fadeIn())
-                        .togetherWith(
-                            slideOutHorizontally(
-                                animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-                            ) { width -> if (forward) -width / 3 else width / 3 } + fadeOut(),
+                AnimatedContent(
+                    targetState = state.screen,
+                    modifier = Modifier.weight(1f),
+                    transitionSpec = {
+                        val forward = targetState.ordinal >= initialState.ordinal
+                        (slideInHorizontally(
+                            animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                        ) { width -> if (forward) width / 3 else -width / 3 } +
+                            fadeIn(tween(220)) +
+                            scaleIn(initialScale = 0.96f))
+                            .togetherWith(
+                                slideOutHorizontally(
+                                    animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
+                                ) { width -> if (forward) -width / 3 else width / 3 } +
+                                    fadeOut(tween(160)),
+                            )
+                    },
+                    label = "screenTransition",
+                ) { screen ->
+                    when (screen) {
+                        Screen.LOBBY -> LobbyScreen(
+                            connected = state.connected,
+                            savedName = state.savedName,
+                            pbScore = state.pbScore,
+                            pbChain = state.pbChain,
+                            deepLinkRoomCode = state.deepLinkRoomCode,
+                            onStartSolo = viewModel::startSolo,
+                            onCreateRoom = viewModel::createRoom,
+                            onJoinRoom = viewModel::joinRoom,
                         )
-                },
-                label = "screenTransition",
-            ) { screen ->
-                when (screen) {
-                    Screen.LOBBY -> LobbyScreen(
-                        connected = state.connected,
-                        savedName = state.savedName,
-                        pbScore = state.pbScore,
-                        pbChain = state.pbChain,
-                        deepLinkRoomCode = state.deepLinkRoomCode,
-                        onStartSolo = viewModel::startSolo,
-                        onCreateRoom = viewModel::createRoom,
-                        onJoinRoom = viewModel::joinRoom,
-                    )
 
-                    Screen.WAITING -> Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    ) {
-                        WaitingScreen(
-                            roomCode = state.roomCode,
-                            mode = state.mode,
-                            turnSeconds = state.turnSeconds,
-                            gameDuration = state.gameDuration,
-                            onCancel = viewModel::leaveRoom,
-                        )
-                    }
+                        Screen.WAITING -> Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                        ) {
+                            WaitingScreen(
+                                roomCode = state.roomCode,
+                                mode = state.mode,
+                                turnSeconds = state.turnSeconds,
+                                gameDuration = state.gameDuration,
+                                onCancel = viewModel::leaveRoom,
+                            )
+                        }
 
-                    Screen.GAME -> Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    ) {
-                        GameScreen(
-                            state = state,
-                            onSubmitWord = viewModel::submitWord,
-                            onGiveUp = viewModel::giveUp,
-                            onRequestEndGame = viewModel::requestEndGame,
-                            onAcceptEndGame = viewModel::acceptEndGame,
-                            onDeclineEndGame = viewModel::declineEndGame,
-                            onClearPenaltyFlash = viewModel::clearPenaltyFlash,
-                            onLowTimeTick = viewModel::playLowTimeTick,
-                        )
-                    }
+                        Screen.GAME -> Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 16.dp, vertical = 8.dp),
+                        ) {
+                            GameScreen(
+                                state = state,
+                                onSubmitWord = viewModel::submitWord,
+                                onGiveUp = viewModel::giveUp,
+                                onRequestEndGame = viewModel::requestEndGame,
+                                onAcceptEndGame = viewModel::acceptEndGame,
+                                onDeclineEndGame = viewModel::declineEndGame,
+                                onClearPenaltyFlash = viewModel::clearPenaltyFlash,
+                                onLowTimeTick = viewModel::playLowTimeTick,
+                            )
+                        }
 
-                    Screen.OVER -> Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(rememberScrollState())
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
-                    ) {
-                        OverScreen(
-                            state = state,
-                            onRematch = viewModel::requestRematch,
-                            onMainMenu = viewModel::leaveRoom,
-                        )
+                        Screen.OVER -> Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .verticalScroll(rememberScrollState())
+                                .padding(horizontal = 16.dp, vertical = 12.dp),
+                        ) {
+                            OverScreen(
+                                state = state,
+                                onRematch = viewModel::requestRematch,
+                                onMainMenu = viewModel::leaveRoom,
+                            )
+                        }
                     }
                 }
             }
@@ -309,7 +348,10 @@ private fun WordDuelAppContent(
     }
 
     if (themeSheetOpen) {
-        ModalBottomSheet(onDismissRequest = { themeSheetOpen = false }) {
+        ModalBottomSheet(
+            onDismissRequest = { themeSheetOpen = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -325,7 +367,8 @@ private fun WordDuelAppContent(
 
                 Surface(
                     shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
                     Row(
                         modifier = Modifier
@@ -338,11 +381,16 @@ private fun WordDuelAppContent(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Icon(
-                                imageVector = if (effectiveDark) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.primary,
-                            )
+                            AnimatedContent(
+                                targetState = effectiveDark,
+                                label = "themeModeIcon",
+                            ) { dark ->
+                                Icon(
+                                    imageVector = if (dark) Icons.Rounded.DarkMode else Icons.Rounded.LightMode,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                            }
                             Text(
                                 text = "Dark Theme",
                                 style = MaterialTheme.typography.titleSmall,
@@ -404,7 +452,57 @@ private fun WordDuelAppContent(
     if (aboutOpen) {
         AboutDialog(
             connected = state.connected,
+            serverUrl = state.serverUrl,
             onDismiss = { aboutOpen = false },
         )
+    }
+}
+
+/** Tonal circular header button matching apps/web/src/App.tsx. */
+@Composable
+private fun TonalHeaderButton(
+    icon: ImageVector,
+    contentDescription: String,
+    active: Boolean,
+    onClick: () -> Unit,
+) {
+    val bg by animateColorAsState(
+        targetValue = if (active) {
+            MaterialTheme.colorScheme.primaryContainer
+        } else {
+            MaterialTheme.colorScheme.surfaceContainerHigh
+        },
+        label = "headerBtnBg",
+    )
+    val fg by animateColorAsState(
+        targetValue = if (active) {
+            MaterialTheme.colorScheme.onPrimaryContainer
+        } else {
+            MaterialTheme.colorScheme.onSurface
+        },
+        label = "headerBtnFg",
+    )
+
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = bg,
+        contentColor = fg,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        modifier = Modifier.size(36.dp),
+    ) {
+        Box(contentAlignment = Alignment.Center) {
+            AnimatedContent(
+                targetState = icon,
+                transitionSpec = { (fadeIn(tween(150)) + scaleIn(initialScale = 0.8f)) togetherWith fadeOut(tween(120)) },
+                label = "headerIcon",
+            ) { currentIcon ->
+                Icon(
+                    imageVector = currentIcon,
+                    contentDescription = contentDescription,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+        }
     }
 }

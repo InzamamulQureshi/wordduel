@@ -5,39 +5,51 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Group
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -50,16 +62,21 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.wordduel.app.data.GameMode
+import com.wordduel.app.ui.components.AnimatedCounterText
 import com.wordduel.app.ui.components.RulesDropdown
+import com.wordduel.app.ui.components.pressScale
 import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LobbyScreen(
     connected: Boolean,
@@ -94,44 +111,28 @@ fun LobbyScreen(
         }
     }
 
+    val fieldColors = OutlinedTextFieldDefaults.colors(
+        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f),
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+    )
+
     Column(modifier = Modifier.fillMaxSize()) {
-        // Top sticky controls: Swipe-synced Mode Segmented Tabs + Compact Name Field
+        // Top sticky controls: Web-parity sliding pill tab bar + compact Display Name
         Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
-                SegmentedButton(
-                    selected = pagerState.currentPage == 0,
-                    onClick = { scope.launch { pagerState.animateScrollToPage(0) } },
-                    shape = SegmentedButtonDefaults.itemShape(index = 0, count = 2),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Group,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                ) {
-                    Text("Multiplayer", fontWeight = FontWeight.SemiBold, maxLines = 1)
-                }
-                SegmentedButton(
-                    selected = pagerState.currentPage == 1,
-                    onClick = { scope.launch { pagerState.animateScrollToPage(1) } },
-                    shape = SegmentedButtonDefaults.itemShape(index = 1, count = 2),
-                    icon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Person,
-                            contentDescription = null,
-                            modifier = Modifier.size(18.dp),
-                        )
-                    },
-                ) {
-                    Text("Solo Endless", fontWeight = FontWeight.SemiBold, maxLines = 1)
-                }
-            }
+            SlidingModeTabs(
+                pagerState = pagerState,
+                onSelectPage = { page ->
+                    scope.launch { pagerState.animateScrollToPage(page) }
+                },
+            )
 
             OutlinedTextField(
                 value = name,
@@ -153,6 +154,7 @@ fun LobbyScreen(
                 },
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
+                colors = fieldColors,
                 modifier = Modifier.fillMaxWidth(),
                 keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
             )
@@ -182,11 +184,14 @@ fun LobbyScreen(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         ),
-                        border = if (deepLinkRoomCode.isNotEmpty()) {
-                            BorderStroke(2.dp, MaterialTheme.colorScheme.primary)
-                        } else {
-                            null
-                        },
+                        border = BorderStroke(
+                            width = if (deepLinkRoomCode.isNotEmpty()) 2.dp else 1.dp,
+                            color = if (deepLinkRoomCode.isNotEmpty()) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.outlineVariant
+                            },
+                        ),
                         modifier = Modifier
                             .fillMaxWidth()
                             .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
@@ -220,9 +225,16 @@ fun LobbyScreen(
                                     }
                                 }
                             }
+                            Text(
+                                text = "Enter a 5-character room code from your friend.",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 2.dp),
+                            )
 
-                            Spacer(Modifier.height(10.dp))
+                            Spacer(Modifier.height(12.dp))
 
+                            val joinInteraction = remember { MutableInteractionSource() }
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
                                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -238,14 +250,16 @@ fun LobbyScreen(
                                     placeholder = { Text("CODE") },
                                     singleLine = true,
                                     shape = RoundedCornerShape(16.dp),
+                                    colors = fieldColors,
                                     textStyle = MaterialTheme.typography.titleMedium.copy(
                                         fontFamily = FontFamily.Monospace,
                                         fontWeight = FontWeight.Bold,
+                                        letterSpacing = 3.sp,
                                     ),
                                     keyboardOptions = KeyboardOptions(
                                         capitalization = KeyboardCapitalization.Characters,
                                     ),
-                                    modifier = Modifier.weight(0.45f),
+                                    modifier = Modifier.weight(0.46f),
                                 )
 
                                 Button(
@@ -262,16 +276,22 @@ fun LobbyScreen(
                                         }
                                     },
                                     enabled = connected,
+                                    interactionSource = joinInteraction,
                                     shape = RoundedCornerShape(50),
                                     modifier = Modifier
-                                        .weight(0.55f)
-                                        .height(54.dp),
+                                        .weight(0.54f)
+                                        .height(54.dp)
+                                        .pressScale(joinInteraction),
                                 ) {
                                     Text("Join Room", fontWeight = FontWeight.Bold, maxLines = 1)
                                 }
                             }
 
-                            AnimatedVisibility(visible = joinError.isNotEmpty()) {
+                            AnimatedVisibility(
+                                visible = joinError.isNotEmpty(),
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut(),
+                            ) {
                                 Text(
                                     text = joinError,
                                     style = MaterialTheme.typography.bodySmall,
@@ -288,6 +308,7 @@ fun LobbyScreen(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier
                             .fillMaxWidth()
                             .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
@@ -296,11 +317,22 @@ fun LobbyScreen(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(
-                                text = "Create Room",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Bolt,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = "Create Room",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
 
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
@@ -315,10 +347,10 @@ fun LobbyScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     listOf(0, 5, 10, 15, 20, 30).forEach { sec ->
-                                        FilterChip(
+                                        StyledOptionChip(
                                             selected = createTurnSeconds == sec,
+                                            label = if (sec == 0) "Off" else "${sec}s",
                                             onClick = { createTurnSeconds = sec },
-                                            label = { Text(if (sec == 0) "Off" else "${sec}s") },
                                         )
                                     }
                                 }
@@ -343,14 +375,18 @@ fun LobbyScreen(
                                         "600" to "10m",
                                         "custom" to "Custom",
                                     ).forEach { (value, label) ->
-                                        FilterChip(
+                                        StyledOptionChip(
                                             selected = durationPreset == value,
+                                            label = label,
                                             onClick = { durationPreset = value },
-                                            label = { Text(label) },
                                         )
                                     }
                                 }
-                                AnimatedVisibility(visible = durationPreset == "custom") {
+                                AnimatedVisibility(
+                                    visible = durationPreset == "custom",
+                                    enter = expandVertically(spring(stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
+                                    exit = shrinkVertically() + fadeOut(),
+                                ) {
                                     OutlinedTextField(
                                         value = customDurationText,
                                         onValueChange = {
@@ -358,11 +394,12 @@ fun LobbyScreen(
                                         },
                                         label = { Text("Duration (30–3600 seconds)") },
                                         singleLine = true,
+                                        colors = fieldColors,
                                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                                         shape = RoundedCornerShape(16.dp),
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(top = 4.dp),
+                                            .padding(top = 6.dp),
                                     )
                                 }
                             }
@@ -373,7 +410,11 @@ fun LobbyScreen(
                                 onSelect = { createMode = it },
                             )
 
-                            AnimatedVisibility(visible = createError.isNotEmpty()) {
+                            AnimatedVisibility(
+                                visible = createError.isNotEmpty(),
+                                enter = expandVertically() + fadeIn(),
+                                exit = shrinkVertically() + fadeOut(),
+                            ) {
                                 Text(
                                     text = createError,
                                     style = MaterialTheme.typography.bodySmall,
@@ -381,6 +422,7 @@ fun LobbyScreen(
                                 )
                             }
 
+                            val createInteraction = remember { MutableInteractionSource() }
                             Button(
                                 onClick = {
                                     val trimmedName = name.trim()
@@ -401,10 +443,12 @@ fun LobbyScreen(
                                     onCreateRoom(trimmedName, createTurnSeconds, duration, createMode)
                                 },
                                 enabled = connected,
+                                interactionSource = createInteraction,
                                 shape = RoundedCornerShape(50),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(50.dp),
+                                    .height(50.dp)
+                                    .pressScale(createInteraction),
                             ) {
                                 Text("Create Room", fontWeight = FontWeight.Bold)
                             }
@@ -417,6 +461,7 @@ fun LobbyScreen(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Row(
@@ -432,7 +477,7 @@ fun LobbyScreen(
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(12.dp),
+                                    modifier = Modifier.padding(14.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     Row(
@@ -450,10 +495,11 @@ fun LobbyScreen(
                                             fontWeight = FontWeight.Bold,
                                         )
                                     }
-                                    Text(
-                                        text = pbScore.toString(),
+                                    Spacer(Modifier.height(2.dp))
+                                    AnimatedCounterText(
+                                        count = pbScore,
                                         style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                                     )
                                 }
                             }
@@ -465,7 +511,7 @@ fun LobbyScreen(
                                 modifier = Modifier.weight(1f),
                             ) {
                                 Column(
-                                    modifier = Modifier.padding(12.dp),
+                                    modifier = Modifier.padding(14.dp),
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                 ) {
                                     Text(
@@ -473,10 +519,11 @@ fun LobbyScreen(
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
                                     )
-                                    Text(
-                                        text = pbChain.toString(),
+                                    Spacer(Modifier.height(2.dp))
+                                    AnimatedCounterText(
+                                        count = pbChain,
                                         style = MaterialTheme.typography.headlineMedium,
-                                        fontWeight = FontWeight.ExtraBold,
+                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
                                     )
                                 }
                             }
@@ -489,17 +536,29 @@ fun LobbyScreen(
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                         ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(
                             modifier = Modifier.padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            Text(
-                                text = "Solo Endless Run",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Person,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp),
+                                )
+                                Text(
+                                    text = "Solo Endless Run",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    fontWeight = FontWeight.Bold,
+                                )
+                            }
 
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
@@ -514,10 +573,10 @@ fun LobbyScreen(
                                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     listOf(0, 5, 10, 15, 20, 30).forEach { sec ->
-                                        FilterChip(
+                                        StyledOptionChip(
                                             selected = soloTurnSeconds == sec,
+                                            label = if (sec == 0) "Relaxed" else "${sec}s",
                                             onClick = { soloTurnSeconds = sec },
-                                            label = { Text(if (sec == 0) "Relaxed" else "${sec}s") },
                                         )
                                     }
                                 }
@@ -529,16 +588,19 @@ fun LobbyScreen(
                                 onSelect = { soloMode = it },
                             )
 
+                            val soloInteraction = remember { MutableInteractionSource() }
                             Button(
                                 onClick = {
                                     val trimmed = name.trim().ifEmpty { "Player" }
                                     onStartSolo(trimmed, soloTurnSeconds, soloMode)
                                 },
                                 enabled = connected,
+                                interactionSource = soloInteraction,
                                 shape = RoundedCornerShape(50),
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .height(50.dp),
+                                    .height(50.dp)
+                                    .pressScale(soloInteraction),
                             ) {
                                 Text("Start Solo Run", fontWeight = FontWeight.Bold)
                             }
@@ -550,6 +612,147 @@ fun LobbyScreen(
             }
         }
     }
+}
+
+/**
+ * Web-parity rounded pill tab switcher whose indicator slides continuously
+ * with HorizontalPager drag gestures.
+ */
+@Composable
+private fun SlidingModeTabs(
+    pagerState: PagerState,
+    onSelectPage: (Int) -> Unit,
+) {
+    val position = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
+
+    Surface(
+        shape = RoundedCornerShape(50),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(48.dp),
+    ) {
+        BoxWithConstraints(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(4.dp),
+        ) {
+            val tabWidthPx = (constraints.maxWidth / 2f)
+            val tabWidthDp = maxWidth / 2
+
+            // Sliding active pill
+            Box(
+                modifier = Modifier
+                    .offset { IntOffset((tabWidthPx * position).roundToInt(), 0) }
+                    .width(tabWidthDp)
+                    .fillMaxHeight()
+                    .clip(RoundedCornerShape(50))
+                    .background(MaterialTheme.colorScheme.secondaryContainer),
+            )
+
+            Row(modifier = Modifier.fillMaxSize()) {
+                val multiColor by animateColorAsState(
+                    targetValue = if (position < 0.5f) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    label = "multiTabColor",
+                )
+                val soloColor by animateColorAsState(
+                    targetValue = if (position >= 0.5f) {
+                        MaterialTheme.colorScheme.onSecondaryContainer
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    label = "soloTabColor",
+                )
+
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onSelectPage(0) },
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Group,
+                        contentDescription = null,
+                        tint = multiColor,
+                        modifier = Modifier.size(17.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "Multiplayer",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = multiColor,
+                        maxLines = 1,
+                    )
+                }
+
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxHeight()
+                        .clip(RoundedCornerShape(50))
+                        .clickable { onSelectPage(1) },
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Person,
+                        contentDescription = null,
+                        tint = soloColor,
+                        modifier = Modifier.size(17.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "Solo Endless",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.Bold,
+                        color = soloColor,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun StyledOptionChip(
+    selected: Boolean,
+    label: String,
+    onClick: () -> Unit,
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        shape = RoundedCornerShape(14.dp),
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
+            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        ),
+        border = FilterChipDefaults.filterChipBorder(
+            enabled = true,
+            selected = selected,
+            borderColor = MaterialTheme.colorScheme.outlineVariant,
+            selectedBorderColor = MaterialTheme.colorScheme.primary,
+        ),
+        label = {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+            )
+        },
+    )
 }
 
 @Composable
@@ -570,6 +773,7 @@ private fun ModeSelector(
         ) {
             GameMode.entries.forEach { opt ->
                 val isSelected = selectedMode == opt
+                val interaction = remember { MutableInteractionSource() }
                 val bg by animateColorAsState(
                     targetValue = if (isSelected) {
                         MaterialTheme.colorScheme.primaryContainer
@@ -597,11 +801,14 @@ private fun ModeSelector(
 
                 Surface(
                     onClick = { onSelect(opt) },
+                    interactionSource = interaction,
                     shape = RoundedCornerShape(18.dp),
                     color = bg,
                     contentColor = fg,
                     border = BorderStroke(1.dp, borderCol),
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier
+                        .weight(1f)
+                        .pressScale(interaction),
                 ) {
                     Column(modifier = Modifier.padding(12.dp)) {
                         Text(
