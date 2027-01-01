@@ -40,6 +40,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Flag
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.AlertDialog
@@ -59,6 +60,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -66,14 +68,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import com.wordduel.app.data.GameMode
 import com.wordduel.app.data.GameUiState
@@ -81,6 +89,10 @@ import com.wordduel.app.ui.components.AnimatedCounterText
 import com.wordduel.app.ui.components.WordLogCard
 import com.wordduel.app.ui.components.pressScale
 import com.wordduel.app.ui.components.rememberShakeTranslationX
+import com.wordduel.app.ui.theme.WordDuelDanger
+import com.wordduel.app.ui.theme.WordDuelGo
+import com.wordduel.app.ui.theme.WordDuelOnGo
+import com.wordduel.app.ui.theme.WordDuelWarn
 import kotlinx.coroutines.delay
 import kotlin.math.ceil
 
@@ -142,7 +154,12 @@ fun GameScreen(
         label = "turnProgress",
     )
     val timerColor by animateColorAsState(
-        targetValue = if (isLowTurn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        targetValue = when {
+            turnFraction <= 0.25f || isLowTurn -> WordDuelDanger
+            turnFraction <= 0.50f -> WordDuelWarn
+            else -> WordDuelGo
+        },
+        animationSpec = tween(durationMillis = 220),
         label = "timerColor",
     )
 
@@ -182,7 +199,7 @@ fun GameScreen(
     val startTileScale = remember { Animatable(1f) }
     LaunchedEffect(state.expectedStart, state.round) {
         if (state.expectedStart.isNotEmpty()) {
-            startTileScale.snapTo(1.16f)
+            startTileScale.snapTo(1.18f)
             startTileScale.animateTo(
                 targetValue = 1f,
                 animationSpec = spring(
@@ -192,6 +209,49 @@ fun GameScreen(
             )
         }
     }
+
+    // Floating +pts burst badge & green acceptance flash when a new word lands
+    var lastLogCount by remember { mutableIntStateOf(state.wordLog.size) }
+    var burstText by remember { mutableStateOf("") }
+    val burstProgress = remember { Animatable(1f) }
+    val acceptFlashAlpha = remember { Animatable(0f) }
+
+    LaunchedEffect(state.wordLog.size) {
+        val currentSize = state.wordLog.size
+        if (currentSize > lastLogCount) {
+            val latest = state.wordLog.lastOrNull()
+            if (latest != null) {
+                val praise = when {
+                    latest.pts >= 7 -> " HUGE!"
+                    latest.pts >= 4 -> " NICE!"
+                    latest.pts >= 3 -> " GOOD!"
+                    else -> ""
+                }
+                burstText = "+${latest.pts}$praise"
+                burstProgress.snapTo(0f)
+                acceptFlashAlpha.snapTo(0.85f)
+                acceptFlashAlpha.animateTo(0f, tween(durationMillis = 620))
+            }
+        }
+        lastLogCount = currentSize
+    }
+
+    LaunchedEffect(burstText, state.wordLog.size) {
+        if (burstText.isNotEmpty()) {
+            burstProgress.snapTo(0f)
+            burstProgress.animateTo(1f, tween(durationMillis = 950, easing = FastOutSlowInEasing))
+        }
+    }
+
+    val turnBannerPulse by pulseTransition.animateFloat(
+        initialValue = 0.6f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(900, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "turnBannerPulse",
+    )
 
     val submitAction = {
         if (isMyTurn) {
@@ -241,13 +301,14 @@ fun GameScreen(
                             text = "$mins:$secs",
                             style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = WordDuelWarn,
                         )
                     }
                     Spacer(Modifier.height(6.dp))
                     LinearProgressIndicator(
                         progress = { smoothGameFraction },
                         strokeCap = StrokeCap.Round,
+                        color = WordDuelWarn,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
                             .fillMaxWidth()
@@ -262,7 +323,14 @@ fun GameScreen(
             Card(
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(
+                    width = if (isLowTurn) 1.5.dp else 1.dp,
+                    color = if (isLowTurn) {
+                        WordDuelDanger.copy(alpha = lowTurnAlpha)
+                    } else {
+                        MaterialTheme.colorScheme.outlineVariant
+                    },
+                ),
             ) {
                 Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                     Row(
@@ -274,11 +342,18 @@ fun GameScreen(
                             text = "TURN TIMER",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            color = if (isLowTurn) WordDuelDanger else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
                             text = "${turnRemainingSec}s",
-                            style = MaterialTheme.typography.titleMedium.copy(fontFamily = FontFamily.Monospace),
+                            style = MaterialTheme.typography.titleMedium.copy(
+                                fontFamily = FontFamily.Monospace,
+                                shadow = Shadow(
+                                    color = timerColor.copy(alpha = 0.5f),
+                                    offset = Offset.Zero,
+                                    blurRadius = 12f,
+                                ),
+                            ),
                             fontWeight = FontWeight.ExtraBold,
                             color = timerColor,
                             modifier = Modifier.alpha(if (isLowTurn) lowTurnAlpha else 1f),
@@ -292,7 +367,7 @@ fun GameScreen(
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(8.dp),
+                            .height(9.dp),
                     )
                 }
             }
@@ -364,94 +439,191 @@ fun GameScreen(
             }
         }
 
-        // Last Word Info Card
-        Card(
-            shape = RoundedCornerShape(24.dp),
-            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-            modifier = Modifier
-                .fillMaxWidth()
-                .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
+        // Spotlight YOUR TURN banner (Multiplayer)
+        AnimatedVisibility(
+            visible = isMyTurn && !state.isSolo,
+            enter = expandVertically(spring(stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
+            exit = shrinkVertically() + fadeOut(),
         ) {
-            AnimatedContent(
-                targetState = state.lastWord,
-                transitionSpec = {
-                    (fadeIn(tween(200)) + scaleIn(initialScale = 0.96f)) togetherWith fadeOut(tween(150))
-                },
-                label = "lastWordTransition",
-            ) { lastWord ->
-                if (lastWord.isNotEmpty()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "LAST WORD",
-                                style = MaterialTheme.typography.labelSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                            Text(
-                                text = lastWord.uppercase(),
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.ExtraBold,
-                            )
-                            if (state.lastDefinition.isNotEmpty()) {
-                                Spacer(Modifier.height(2.dp))
-                                Text(
-                                    text = state.lastDefinition,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 2,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                        }
+            Surface(
+                shape = RoundedCornerShape(16.dp),
+                color = WordDuelWarn.copy(alpha = 0.14f + 0.06f * turnBannerPulse),
+                border = BorderStroke(1.5.dp, WordDuelWarn.copy(alpha = 0.55f + 0.35f * turnBannerPulse)),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Bolt,
+                        contentDescription = null,
+                        tint = WordDuelWarn,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = "YOUR TURN!",
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            shadow = Shadow(
+                                color = WordDuelWarn.copy(alpha = 0.45f),
+                                offset = Offset.Zero,
+                                blurRadius = 10f,
+                            ),
+                        ),
+                        fontWeight = FontWeight.ExtraBold,
+                        color = WordDuelWarn,
+                    )
+                }
+            }
+        }
 
-                        Surface(
-                            shape = RoundedCornerShape(18.dp),
-                            color = MaterialTheme.colorScheme.primaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+        // Last Word Info Card with green acceptance flash & floating +pts burst
+        val lastWordBorder = if (acceptFlashAlpha.value > 0.02f) {
+            WordDuelGo.copy(alpha = acceptFlashAlpha.value)
+        } else {
+            MaterialTheme.colorScheme.outlineVariant
+        }
+        Box(modifier = Modifier.fillMaxWidth()) {
+            Card(
+                shape = RoundedCornerShape(24.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                border = BorderStroke(
+                    width = if (acceptFlashAlpha.value > 0.02f) 2.dp else 1.dp,
+                    color = lastWordBorder,
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
+            ) {
+                AnimatedContent(
+                    targetState = state.lastWord,
+                    transitionSpec = {
+                        (fadeIn(tween(200)) + scaleIn(initialScale = 0.96f)) togetherWith fadeOut(tween(150))
+                    },
+                    label = "lastWordTransition",
+                ) { lastWord ->
+                    if (lastWord.isNotEmpty()) {
+                        Row(
                             modifier = Modifier
-                                .size(62.dp)
-                                .graphicsLayer {
-                                    scaleX = startTileScale.value
-                                    scaleY = startTileScale.value
-                                },
+                                .fillMaxWidth()
+                                .padding(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.Center,
-                            ) {
+                            Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "START",
+                                    text = "LAST WORD",
                                     style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 )
+                                val upper = lastWord.uppercase()
+                                val highlightedWord = buildAnnotatedString {
+                                    if (upper.length > 1) {
+                                        append(upper.dropLast(1))
+                                    }
+                                    withStyle(
+                                        SpanStyle(
+                                            color = WordDuelWarn,
+                                            shadow = Shadow(
+                                                color = WordDuelWarn.copy(alpha = 0.6f),
+                                                offset = Offset.Zero,
+                                                blurRadius = 12f,
+                                            ),
+                                        ),
+                                    ) {
+                                        append(upper.last().toString())
+                                    }
+                                }
                                 Text(
-                                    text = state.expectedStart.uppercase(),
+                                    text = highlightedWord,
                                     style = MaterialTheme.typography.headlineSmall,
                                     fontWeight = FontWeight.ExtraBold,
                                 )
+                                if (state.lastDefinition.isNotEmpty()) {
+                                    Spacer(Modifier.height(2.dp))
+                                    Text(
+                                        text = state.lastDefinition,
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 2,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                            }
+
+                            Surface(
+                                shape = RoundedCornerShape(18.dp),
+                                color = MaterialTheme.colorScheme.primaryContainer,
+                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.55f)),
+                                modifier = Modifier
+                                    .size(62.dp)
+                                    .graphicsLayer {
+                                        scaleX = startTileScale.value
+                                        scaleY = startTileScale.value
+                                    },
+                            ) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.Center,
+                                ) {
+                                    Text(
+                                        text = "START",
+                                        style = MaterialTheme.typography.labelSmall,
+                                    )
+                                    Text(
+                                        text = state.expectedStart.uppercase(),
+                                        style = MaterialTheme.typography.headlineSmall,
+                                        fontWeight = FontWeight.ExtraBold,
+                                    )
+                                }
                             }
                         }
+                    } else {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(18.dp),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Text(
+                                text = "First word — enter any real English word!",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
-                } else {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(18.dp),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = "First word — enter any real English word!",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                }
+            }
+
+            // Floating score burst badge
+            if (burstText.isNotEmpty() && burstProgress.value < 0.99f) {
+                val t = burstProgress.value
+                val alpha = if (t < 0.2f) t / 0.2f else ((1f - t) / 0.8f).coerceIn(0f, 1f)
+                Surface(
+                    shape = RoundedCornerShape(50),
+                    color = WordDuelGo,
+                    contentColor = WordDuelOnGo,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(end = 16.dp)
+                        .graphicsLayer {
+                            translationY = -12f - 54f * t
+                            this.alpha = alpha
+                            val s = 0.85f + 0.25f * (1f - kotlin.math.abs(t - 0.25f))
+                            scaleX = s
+                            scaleY = s
+                        },
+                ) {
+                    Text(
+                        text = burstText,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.ExtraBold,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
                 }
             }
         }
@@ -600,13 +772,26 @@ fun GameScreen(
                         enabled = isMyTurn,
                         interactionSource = submitInteraction,
                         shape = RoundedCornerShape(18.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = WordDuelGo,
+                            contentColor = WordDuelOnGo,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
+                        ),
                         modifier = Modifier
                             .height(56.dp)
                             .pressScale(submitInteraction),
                     ) {
+                        Text(
+                            text = "GO",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.ExtraBold,
+                        )
+                        Spacer(Modifier.width(4.dp))
                         Icon(
                             imageVector = Icons.AutoMirrored.Rounded.Send,
                             contentDescription = "Submit word",
+                            modifier = Modifier.size(18.dp),
                         )
                     }
                 }
@@ -757,8 +942,27 @@ private fun ScoreCard(
         label = "scoreCardBorder",
     )
 
+    val popScale = remember { Animatable(1f) }
+    var previousScore by remember { mutableIntStateOf(score) }
+    LaunchedEffect(score) {
+        if (score != previousScore) {
+            previousScore = score
+            popScale.snapTo(1.08f)
+            popScale.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMedium,
+                ),
+            )
+        }
+    }
+
     Card(
-        modifier = modifier,
+        modifier = modifier.graphicsLayer {
+            scaleX = popScale.value
+            scaleY = popScale.value
+        },
         shape = RoundedCornerShape(22.dp),
         colors = CardDefaults.cardColors(
             containerColor = containerColor,

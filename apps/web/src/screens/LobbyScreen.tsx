@@ -114,20 +114,27 @@ export function LobbyScreen({
 
   return (
     <div className="animate-fade-up w-full space-y-4">
-      {/* Segmented M3 Tab Switcher */}
+      {/* Sliding Pill Segmented M3 Tab Switcher */}
       <div
-        className="grid grid-cols-2 gap-1 rounded-full p-1"
+        className="relative grid grid-cols-2 rounded-full p-1"
         style={{
           backgroundColor: 'var(--md-surface-container-high)',
           border: '1px solid var(--md-outline-variant)',
         }}
       >
+        <span
+          aria-hidden="true"
+          className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-full transition-transform duration-300 ease-out"
+          style={{
+            backgroundColor: 'var(--md-secondary-container)',
+            transform: tab === 'solo' ? 'translateX(100%)' : 'translateX(0%)',
+          }}
+        />
         <button
           type="button"
           onClick={() => setTab('multi')}
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition-all"
+          className="relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold transition-colors"
           style={{
-            backgroundColor: tab === 'multi' ? 'var(--md-secondary-container)' : 'transparent',
             color:
               tab === 'multi' ? 'var(--md-on-secondary-container)' : 'var(--md-on-surface-variant)',
           }}
@@ -138,9 +145,8 @@ export function LobbyScreen({
         <button
           type="button"
           onClick={() => setTab('solo')}
-          className="flex cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition-all"
+          className="relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-full py-2.5 text-sm font-bold transition-colors"
           style={{
-            backgroundColor: tab === 'solo' ? 'var(--md-secondary-container)' : 'transparent',
             color:
               tab === 'solo' ? 'var(--md-on-secondary-container)' : 'var(--md-on-surface-variant)',
           }}
@@ -243,7 +249,7 @@ export function LobbyScreen({
                   <button
                     type="submit"
                     disabled={!connected}
-                    className="flex-1 cursor-pointer rounded-full px-5 py-3 text-sm font-bold transition-transform active:scale-97 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="wd-btn-glow flex-1 cursor-pointer rounded-full px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
                     style={{
                       backgroundColor: 'var(--md-primary)',
                       color: 'var(--md-on-primary)',
@@ -405,7 +411,7 @@ export function LobbyScreen({
             <button
               type="submit"
               disabled={!connected}
-              className="w-full cursor-pointer rounded-full py-3.5 text-sm font-bold transition-transform active:scale-98 disabled:cursor-not-allowed disabled:opacity-50"
+              className="wd-btn-glow w-full cursor-pointer rounded-full py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
               style={{
                 backgroundColor: 'var(--md-primary)',
                 color: 'var(--md-on-primary)',
@@ -580,7 +586,7 @@ export function LobbyScreen({
             <button
               type="submit"
               disabled={!connected}
-              className="w-full cursor-pointer rounded-full py-3.5 text-sm font-bold transition-transform active:scale-98 disabled:cursor-not-allowed disabled:opacity-50"
+              className="wd-btn-glow w-full cursor-pointer rounded-full py-3.5 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-50"
               style={{
                 backgroundColor: 'var(--md-primary)',
                 color: 'var(--md-on-primary)',
@@ -636,124 +642,126 @@ export function LobbyScreen({
           />
         </button>
 
-        {rulesOpen && (
-          <div
-            className="animate-fade-up space-y-3.5 px-4 pb-5 pt-3 text-xs leading-relaxed sm:px-5"
-            style={{ borderTop: '1px solid var(--md-outline-variant)' }}
-          >
-            {/* Core Chain Rule */}
-            <div>
-              <h3
-                className="font-bold uppercase tracking-wider"
-                style={{ color: 'var(--md-primary)' }}
-              >
-                1. Word Chain Basics
-              </h3>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                <li>Enter any valid English word (2+ letters, A–Z only) to open the chain.</li>
-                <li>
-                  Every next word must start with the <strong>last letter</strong> of the previous
-                  word:
-                  <span className="ml-1 font-semibold" style={{ color: 'var(--md-primary)' }}>
-                    tiger → rabbit → thorn → night
-                  </span>
-                  .
-                </li>
-                <li>Words cannot be repeated within the same match.</li>
-              </ul>
-            </div>
-
-            {/* Mistake Modes */}
-            <div>
-              <h3
-                className="font-bold uppercase tracking-wider"
-                style={{ color: 'var(--md-primary)' }}
-              >
-                2. Mistakes &amp; Timers
-              </h3>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                <li>
-                  A mistake occurs when you use the wrong starting letter, repeat a word, submit an
-                  unrecognized word, or let the turn timer reach zero.
-                </li>
-                <li>
-                  <strong>Elimination Mode:</strong> One mistake ends the match immediately
-                  (opponent wins, or solo run ends).
-                </li>
-                <li>
-                  <strong>Penalty Mode:</strong> Each mistake deducts <strong>3 points</strong>{' '}
-                  (floored at 0) and passes the turn without ending the match.
-                </li>
-                <li>
-                  <strong>Match Clock (Multiplayer):</strong> If a match duration is set, the
-                  highest score when the clock runs out wins (equal scores result in a draw).
-                </li>
-              </ul>
-            </div>
-
-            {/* Scoring Tiers */}
-            <div>
-              <h3
-                className="font-bold uppercase tracking-wider"
-                style={{ color: 'var(--md-primary)' }}
-              >
-                3. Scoring Formula
-              </h3>
-              <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {[
-                  { len: '2–4 letters', pts: '1 pt' },
-                  { len: '5 letters', pts: '3 pts (+1 bonus)' },
-                  { len: '6 letters', pts: '4 pts (+1 bonus)' },
-                  { len: '7+ letters', pts: '(len − 3) + 3 bonus' },
-                ].map((tier) => (
-                  <div
-                    key={tier.len}
-                    className="flex items-center justify-between rounded-xl px-3 py-2"
-                    style={{
-                      backgroundColor: 'var(--md-surface-container)',
-                      border: '1px solid var(--md-outline-variant)',
-                    }}
-                  >
-                    <span className="font-semibold" style={{ color: 'var(--md-on-surface)' }}>
-                      {tier.len}
+        <div className={`wd-collapse ${rulesOpen ? 'open' : ''}`}>
+          <div>
+            <div
+              className="space-y-3.5 px-4 pb-5 pt-3 text-xs leading-relaxed sm:px-5"
+              style={{ borderTop: '1px solid var(--md-outline-variant)' }}
+            >
+              {/* Core Chain Rule */}
+              <div>
+                <h3
+                  className="font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--md-primary)' }}
+                >
+                  1. Word Chain Basics
+                </h3>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  <li>Enter any valid English word (2+ letters, A–Z only) to open the chain.</li>
+                  <li>
+                    Every next word must start with the <strong>last letter</strong> of the previous
+                    word:
+                    <span className="ml-1 font-semibold" style={{ color: 'var(--md-primary)' }}>
+                      tiger → rabbit → thorn → night
                     </span>
-                    <span
-                      className="font-mono-code font-bold"
-                      style={{ color: 'var(--md-primary)' }}
+                    .
+                  </li>
+                  <li>Words cannot be repeated within the same match.</li>
+                </ul>
+              </div>
+
+              {/* Mistake Modes */}
+              <div>
+                <h3
+                  className="font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--md-primary)' }}
+                >
+                  2. Mistakes &amp; Timers
+                </h3>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  <li>
+                    A mistake occurs when you use the wrong starting letter, repeat a word, submit
+                    an unrecognized word, or let the turn timer reach zero.
+                  </li>
+                  <li>
+                    <strong>Elimination Mode:</strong> One mistake ends the match immediately
+                    (opponent wins, or solo run ends).
+                  </li>
+                  <li>
+                    <strong>Penalty Mode:</strong> Each mistake deducts <strong>3 points</strong>{' '}
+                    (floored at 0) and passes the turn without ending the match.
+                  </li>
+                  <li>
+                    <strong>Match Clock (Multiplayer):</strong> If a match duration is set, the
+                    highest score when the clock runs out wins (equal scores result in a draw).
+                  </li>
+                </ul>
+              </div>
+
+              {/* Scoring Tiers */}
+              <div>
+                <h3
+                  className="font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--md-primary)' }}
+                >
+                  3. Scoring Formula
+                </h3>
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {[
+                    { len: '2–4 letters', pts: '1 pt' },
+                    { len: '5 letters', pts: '3 pts (+1 bonus)' },
+                    { len: '6 letters', pts: '4 pts (+1 bonus)' },
+                    { len: '7+ letters', pts: '(len − 3) + 3 bonus' },
+                  ].map((tier) => (
+                    <div
+                      key={tier.len}
+                      className="flex items-center justify-between rounded-xl px-3 py-2"
+                      style={{
+                        backgroundColor: 'var(--md-surface-container)',
+                        border: '1px solid var(--md-outline-variant)',
+                      }}
                     >
-                      {tier.pts}
-                    </span>
-                  </div>
-                ))}
+                      <span className="font-semibold" style={{ color: 'var(--md-on-surface)' }}>
+                        {tier.len}
+                      </span>
+                      <span
+                        className="font-mono-code font-bold"
+                        style={{ color: 'var(--md-primary)' }}
+                      >
+                        {tier.pts}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Controls & Reconnect */}
+              <div>
+                <h3
+                  className="font-bold uppercase tracking-wider"
+                  style={{ color: 'var(--md-primary)' }}
+                >
+                  4. Match Controls
+                </h3>
+                <ul className="mt-1.5 list-disc space-y-1 pl-4">
+                  <li>
+                    <strong>Mutual End Game:</strong> Either multiplayer player can propose ending
+                    early to settle the winner by current score.
+                  </li>
+                  <li>
+                    <strong>Rematch:</strong> Both players can rematch inside the same room without
+                    re-entering a code.
+                  </li>
+                  <li>
+                    <strong>Reconnect Protection:</strong> If your connection drops briefly or you
+                    switch apps to share a room code, your seat is held for{' '}
+                    <strong>25 seconds</strong>.
+                  </li>
+                </ul>
               </div>
             </div>
-
-            {/* Controls & Reconnect */}
-            <div>
-              <h3
-                className="font-bold uppercase tracking-wider"
-                style={{ color: 'var(--md-primary)' }}
-              >
-                4. Match Controls
-              </h3>
-              <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                <li>
-                  <strong>Mutual End Game:</strong> Either multiplayer player can propose ending
-                  early to settle the winner by current score.
-                </li>
-                <li>
-                  <strong>Rematch:</strong> Both players can rematch inside the same room without
-                  re-entering a code.
-                </li>
-                <li>
-                  <strong>Reconnect Protection:</strong> If your connection drops briefly or you
-                  switch apps to share a room code, your seat is held for{' '}
-                  <strong>25 seconds</strong>.
-                </li>
-              </ul>
-            </div>
           </div>
-        )}
+        </div>
       </section>
     </div>
   );

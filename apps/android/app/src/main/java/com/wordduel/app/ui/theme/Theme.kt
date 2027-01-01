@@ -2,6 +2,11 @@ package com.wordduel.app.ui.theme
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -16,6 +21,7 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
@@ -23,8 +29,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wordduel.app.data.ThemeSeed
+
+// Playful arcade accent tokens shared with apps/web/src/styles/index.css.
+val WordDuelGo = Color(0xFF34D399)
+val WordDuelOnGo = Color(0xFF052E16)
+val WordDuelWarn = Color(0xFFFBBF24)
+val WordDuelDanger = Color(0xFFF87171)
 
 // Generated from @material/material-color-utilities SchemeTonalSpot for exact Web parity.
 
@@ -426,12 +439,24 @@ fun WordDuelTheme(
     )
 }
 
-/** Ambient Material You radial glow backdrop matching apps/web/src/App.tsx. */
+/** Ambient Material You radial glow + subtle v1 geometric grid backdrop matching apps/web. */
 @Composable
 fun WordDuelAmbientBackdrop(content: @Composable () -> Unit) {
     val surface = MaterialTheme.colorScheme.surface
-    val primaryGlow = MaterialTheme.colorScheme.primary.copy(alpha = 0.11f)
-    val tertiaryGlow = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.10f)
+    val primaryGlow = MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+    val tertiaryGlow = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.12f)
+    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.045f)
+
+    val driftTransition = rememberInfiniteTransition(label = "ambientDrift")
+    val drift by driftTransition.animateFloat(
+        initialValue = -0.02f,
+        targetValue = 0.02f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 8000, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Reverse,
+        ),
+        label = "glowDrift",
+    )
 
     Box(
         modifier = Modifier
@@ -439,18 +464,39 @@ fun WordDuelAmbientBackdrop(content: @Composable () -> Unit) {
             .background(surface),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
+            val step = 38.dp.toPx()
+            var x = 0f
+            while (x <= size.width) {
+                drawLine(
+                    color = gridColor,
+                    start = Offset(x, 0f),
+                    end = Offset(x, size.height),
+                    strokeWidth = 1f,
+                )
+                x += step
+            }
+            var y = 0f
+            while (y <= size.height) {
+                drawLine(
+                    color = gridColor,
+                    start = Offset(0f, y),
+                    end = Offset(size.width, y),
+                    strokeWidth = 1f,
+                )
+                y += step
+            }
             drawRect(
                 brush = Brush.radialGradient(
                     colors = listOf(primaryGlow, Color.Transparent),
-                    center = Offset(size.width * 0.15f, size.height * 0.10f),
-                    radius = size.maxDimension * 0.55f,
+                    center = Offset(size.width * (0.15f + drift), size.height * (0.10f - drift)),
+                    radius = size.maxDimension * 0.58f,
                 ),
             )
             drawRect(
                 brush = Brush.radialGradient(
                     colors = listOf(tertiaryGlow, Color.Transparent),
-                    center = Offset(size.width * 0.85f, size.height * 0.90f),
-                    radius = size.maxDimension * 0.55f,
+                    center = Offset(size.width * (0.85f - drift), size.height * (0.90f + drift)),
+                    radius = size.maxDimension * 0.58f,
                 ),
             )
         }

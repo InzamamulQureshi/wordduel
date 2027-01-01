@@ -69,7 +69,10 @@ export function WaitingScreen({
           }}
         >
           <span className="h-2 w-2 animate-pulse rounded-full bg-current" />
-          Waiting for opponent
+          <span>
+            Waiting for opponent
+            <span className="wd-dots" />
+          </span>
         </span>
 
         <p
@@ -80,8 +83,13 @@ export function WaitingScreen({
         </p>
 
         <div
-          className="font-mono-code mt-2 text-3xl font-bold tracking-[0.2em] select-all sm:text-5xl sm:tracking-[0.28em]"
-          style={{ color: 'var(--md-primary)' }}
+          className="font-mono-code mx-auto mt-2.5 inline-block rounded-2xl px-6 py-3 text-3xl font-bold tracking-[0.2em] select-all sm:text-5xl sm:tracking-[0.28em]"
+          style={{
+            color: 'var(--md-primary)',
+            backgroundColor: 'var(--md-surface-container-highest)',
+            border: '1px solid var(--md-outline-variant)',
+            boxShadow: '0 0 24px -6px color-mix(in srgb, var(--md-primary) 38%, transparent)',
+          }}
         >
           {roomCode}
         </div>

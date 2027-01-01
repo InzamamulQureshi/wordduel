@@ -2,6 +2,12 @@ package com.wordduel.app.ui.screens
 
 import android.content.Intent
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
@@ -50,6 +56,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wordduel.app.data.GameMode
+import com.wordduel.app.ui.components.AnimatedWaitingDots
 import com.wordduel.app.ui.components.PulsingDot
 import com.wordduel.app.ui.components.pressScale
 import kotlinx.coroutines.delay
@@ -100,11 +107,17 @@ fun WaitingScreen(
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         size = 8.dp,
                     )
-                    Text(
-                        text = "WAITING FOR OPPONENT",
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Bold,
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "WAITING FOR OPPONENT",
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                        )
+                        AnimatedWaitingDots(
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        )
+                    }
                 }
             }
 
@@ -118,10 +131,25 @@ fun WaitingScreen(
 
             Spacer(Modifier.height(10.dp))
 
+            val glowTransition = rememberInfiniteTransition(label = "roomCodeGlow")
+            val glowAlpha by glowTransition.animateFloat(
+                initialValue = 0.35f,
+                targetValue = 0.9f,
+                animationSpec = infiniteRepeatable(
+                    animation = tween(1400, easing = FastOutSlowInEasing),
+                    repeatMode = RepeatMode.Reverse,
+                ),
+                label = "roomGlowAlpha",
+            )
+
             Surface(
                 shape = RoundedCornerShape(22.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHighest,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                border = BorderStroke(
+                    width = 1.5.dp,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = glowAlpha),
+                ),
+                tonalElevation = 4.dp,
             ) {
                 Text(
                     text = roomCode,

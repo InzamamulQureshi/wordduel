@@ -73,13 +73,7 @@ export function App() {
   }, []);
 
   return (
-    <div
-      className="flex min-h-screen flex-col overflow-x-clip px-3 pb-10 pt-3 sm:px-6 sm:pt-6 lg:px-8"
-      style={{
-        backgroundImage:
-          'radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--md-primary) 10%, transparent) 0%, transparent 45%), radial-gradient(circle at 85% 90%, color-mix(in srgb, var(--md-tertiary) 10%, transparent) 0%, transparent 45%)',
-      }}
-    >
+    <div className="wd-ambient-bg flex min-h-screen flex-col overflow-x-clip px-3 pb-10 pt-3 sm:px-6 sm:pt-6 lg:px-8">
       <div
         className={`mx-auto w-full ${
           state.screen === 'game' || state.screen === 'over' ? 'max-w-4xl' : 'max-w-3xl'
@@ -187,43 +181,45 @@ export function App() {
           </div>
         </header>
 
-        {/* Material You Dynamic Color Picker Tray */}
-        {paletteOpen && (
-          <div
-            className="animate-fade-up mb-4 flex items-center justify-between gap-3 rounded-3xl px-4 py-3"
-            style={{
-              backgroundColor: 'var(--md-surface-container)',
-              border: '1px solid var(--md-outline-variant)',
-            }}
-          >
-            <span
-              className="text-xs font-semibold"
-              style={{ color: 'var(--md-on-surface-variant)' }}
+        {/* Material You Dynamic Color Picker Tray (smooth collapse) */}
+        <div className={`wd-collapse ${paletteOpen ? 'open mb-4' : ''}`}>
+          <div>
+            <div
+              className="flex items-center justify-between gap-3 rounded-3xl px-4 py-3"
+              style={{
+                backgroundColor: 'var(--md-surface-container)',
+                border: '1px solid var(--md-outline-variant)',
+              }}
             >
-              Material You Seed
-            </span>
-            <div className="flex items-center gap-2">
-              {MATERIAL_YOU_SEEDS.map((seed) => {
-                const selected = seed.hex === seedHex;
-                return (
-                  <button
-                    key={seed.hex}
-                    type="button"
-                    title={seed.name}
-                    aria-label={`${seed.name} theme`}
-                    onClick={() => setSeedHex(seed.hex)}
-                    className="h-6 w-6 cursor-pointer rounded-full transition-transform active:scale-90"
-                    style={{
-                      backgroundColor: seed.hex,
-                      outline: selected ? '2px solid var(--md-on-surface)' : 'none',
-                      outlineOffset: '2px',
-                    }}
-                  />
-                );
-              })}
+              <span
+                className="text-xs font-semibold"
+                style={{ color: 'var(--md-on-surface-variant)' }}
+              >
+                Material You Seed
+              </span>
+              <div className="flex items-center gap-2">
+                {MATERIAL_YOU_SEEDS.map((seed) => {
+                  const selected = seed.hex === seedHex;
+                  return (
+                    <button
+                      key={seed.hex}
+                      type="button"
+                      title={seed.name}
+                      aria-label={`${seed.name} theme`}
+                      onClick={() => setSeedHex(seed.hex)}
+                      className="h-6 w-6 cursor-pointer rounded-full transition-transform hover:scale-110 active:scale-90"
+                      style={{
+                        backgroundColor: seed.hex,
+                        outline: selected ? '2px solid var(--md-on-surface)' : 'none',
+                        outlineOffset: '2px',
+                      }}
+                    />
+                  );
+                })}
+              </div>
             </div>
           </div>
-        )}
+        </div>
 
         {/* Offline / Reconnecting Banner (shown only when disconnected) */}
         {!state.connected && (
@@ -244,7 +240,7 @@ export function App() {
         )}
 
         {/* Active Screen */}
-        <main>
+        <main key={state.screen} className="animate-fade-up">
           {state.screen === 'lobby' && (
             <LobbyScreen
               connected={state.connected}
