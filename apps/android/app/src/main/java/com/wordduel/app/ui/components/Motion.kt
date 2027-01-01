@@ -49,6 +49,9 @@ import androidx.compose.ui.unit.dp
 import com.wordduel.app.ui.theme.WordDuelGo
 import com.wordduel.app.ui.theme.WordDuelWarn
 import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** Smooth vertical rolling counter for scores, rounds, and personal bests. */
 @Composable
@@ -183,16 +186,20 @@ private data class ConfettiSpec(
     val widthDp: Float,
     val heightDp: Float,
     val colorIndex: Int,
-    val driftPx: Float,
+    val driftDp: Float,
+    val swayAmplitudeDp: Float,
+    val swayPhase: Float,
     val rotationDeg: Float,
+    val flipSpeed: Float,
     val delayFraction: Float,
     val durationFraction: Float,
 )
 
-/** Celebratory confetti shower matching apps/web/src/components/ConfettiBurst.tsx. */
+/** Full-screen celebratory confetti shower matching apps/web/src/components/ConfettiBurst.tsx. */
 @Composable
 fun ConfettiBurst(
     active: Boolean,
+    triggerKey: Any? = active,
     modifier: Modifier = Modifier,
 ) {
     if (!active) return
@@ -203,45 +210,55 @@ fun ConfettiBurst(
         listOf(primary, tertiary, WordDuelWarn, WordDuelGo, Color.White)
     }
     val pieces = remember {
-        List(34) { i ->
+        List(42) { i ->
+            val sign = if (i % 2 == 0) 1f else -1f
             ConfettiSpec(
-                startXFraction = ((i * 2.95f + ((i * 17) % 7)) % 100f) / 100f,
-                widthDp = 6f + (i % 5),
-                heightDp = 10f + (i % 4) * 3f,
+                startXFraction = ((i * 2.38f + ((i * 17) % 11)) % 96f + 2f) / 100f,
+                widthDp = 7f + (i % 4) * 1.5f,
+                heightDp = 12f + (i % 4) * 3f,
                 colorIndex = i % 5,
-                driftPx = (if (i % 2 == 0) 1f else -1f) * (24f + ((i * 19) % 70)),
-                rotationDeg = (if (i % 2 == 0) 1f else -1f) * (360f + ((i * 47) % 360)),
-                delayFraction = ((i % 10) * 0.045f) / 2.8f,
-                durationFraction = (2.0f + (i % 6) * 0.14f) / 2.8f,
+                driftDp = sign * (18f + ((i * 13) % 38)),
+                swayAmplitudeDp = 10f + (i % 5) * 4f,
+                swayPhase = (i * 0.7f),
+                rotationDeg = sign * (300f + ((i * 47) % 360)),
+                flipSpeed = 3f + (i % 4),
+                delayFraction = ((i % 12) * 0.032f) / 3.2f,
+                durationFraction = (2.1f + (i % 6) * 0.16f) / 3.2f,
             )
         }
     }
 
-    val progress = remember { Animatable(0f) }
-    LaunchedEffect(active) {
+    val progress = remember(triggerKey) { Animatable(0f) }
+    LaunchedEffect(active, triggerKey) {
         progress.snapTo(0f)
         progress.animateTo(
             targetValue = 1f,
-            animationSpec = tween(durationMillis = 2800, easing = LinearEasing),
+            animationSpec = tween(durationMillis = 3200, easing = LinearEasing),
         )
     }
 
+    if (progress.value >= 1f) return
+
     Canvas(modifier = modifier) {
         val globalT = progress.value
-        val corner = CornerRadius(2.dp.toPx(), 2.dp.toPx())
+        val corner = CornerRadius(2.5.dp.toPx(), 2.5.dp.toPx())
         pieces.forEach { p ->
             val localT = ((globalT - p.delayFraction) / p.durationFraction).coerceIn(0f, 1f)
             if (localT <= 0f || localT >= 1f) return@forEach
 
-            val easeY = localT * (1f + 0.12f * localT)
-            val x = size.width * p.startXFraction + p.driftPx * localT
-            val y = -20.dp.toPx() + (size.height + 60.dp.toPx()) * easeY
-            val alpha = if (localT > 0.72f) ((1f - localT) / 0.28f).coerceIn(0f, 1f) else 1f
+            val sway = sin((localT * 2f * PI + p.swayPhase).toDouble()).toFloat() * p.swayAmplitudeDp.dp.toPx()
+            val x = size.width * p.startXFraction + p.driftDp.dp.toPx() * localT + sway
+            val easeY = localT * localT * 0.25f + localT * 0.75f
+            val y = -28.dp.toPx() + (size.height + 64.dp.toPx()) * easeY
+            val alpha = if (localT > 0.78f) ((1f - localT) / 0.22f).coerceIn(0f, 1f) else 1f
+            val flipScale = (cos((localT * p.flipSpeed * PI + p.swayPhase).toDouble()).toFloat())
+                .let { if (kotlin.math.abs(it) < 0.2f) (if (it >= 0f) 0.2f else -0.2f) else it }
             val w = p.widthDp.dp.toPx()
             val h = p.heightDp.dp.toPx()
 
             withTransform({
                 rotate(degrees = p.rotationDeg * localT, pivot = Offset(x, y))
+                scale(scaleX = flipScale, scaleY = 1f, pivot = Offset(x, y))
             }) {
                 drawRoundRect(
                     color = palette[p.colorIndex].copy(alpha = alpha),

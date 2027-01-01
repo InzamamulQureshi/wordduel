@@ -12,8 +12,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import com.wordduel.app.data.GameUiState
 import com.wordduel.app.data.RematchStatus
 import com.wordduel.app.ui.components.AnimatedCounterText
-import com.wordduel.app.ui.components.ConfettiBurst
 import com.wordduel.app.ui.components.WordLogCard
 import com.wordduel.app.ui.components.pressScale
 import com.wordduel.app.ui.theme.WordDuelWarn
@@ -102,8 +101,7 @@ fun OverScreen(
         )
     }
 
-    Box(modifier = Modifier.fillMaxWidth()) {
-        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Card(
                 shape = RoundedCornerShape(28.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -271,6 +269,7 @@ fun OverScreen(
                                 state.rematchStatus != RematchStatus.DECLINED,
                             interactionSource = rematchInteraction,
                             shape = RoundedCornerShape(50),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                             colors = if (isRematchRequested) {
                                 ButtonDefaults.buttonColors(
                                     containerColor = WordDuelWarn,
@@ -299,12 +298,13 @@ fun OverScreen(
                             Text(
                                 text = when {
                                     isSolo -> "Play Again"
-                                    isRematchRequested -> "Accept Rematch!"
+                                    isRematchRequested -> "Accept!"
                                     state.rematchStatus == RematchStatus.PENDING -> "Waiting..."
                                     else -> "Rematch"
                                 },
                                 fontWeight = FontWeight.Bold,
                                 maxLines = 1,
+                                softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -313,6 +313,7 @@ fun OverScreen(
                             onClick = onMainMenu,
                             interactionSource = menuInteraction,
                             shape = RoundedCornerShape(50),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                             modifier = Modifier
                                 .weight(1f)
                                 .height(50.dp)
@@ -324,7 +325,13 @@ fun OverScreen(
                                 modifier = Modifier.size(18.dp),
                             )
                             Spacer(Modifier.width(6.dp))
-                            Text("Main Menu", fontWeight = FontWeight.Bold)
+                            Text(
+                                text = "Main Menu",
+                                fontWeight = FontWeight.Bold,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     }
 
@@ -340,12 +347,6 @@ fun OverScreen(
             }
 
             WordLogCard(title = "All Words Played", entries = state.wordLog)
-        }
-
-        ConfettiBurst(
-            active = shouldCelebrate,
-            modifier = Modifier.matchParentSize(),
-        )
     }
 }
 

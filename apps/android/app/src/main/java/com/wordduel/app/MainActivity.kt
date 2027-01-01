@@ -78,9 +78,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
 import com.wordduel.app.data.Screen
 import com.wordduel.app.data.ThemeSeed
 import com.wordduel.app.ui.components.AboutDialog
+import com.wordduel.app.ui.components.ConfettiBurst
 import com.wordduel.app.ui.screens.GameScreen
 import com.wordduel.app.ui.screens.LobbyScreen
 import com.wordduel.app.ui.screens.OverScreen
@@ -146,8 +148,16 @@ private fun WordDuelAppContent(
         }
     }
 
+    val overResult = state.gameOverResult
+    val shouldCelebrate = state.screen == Screen.OVER && overResult != null && (
+        (!overResult.isSolo && !overResult.draw && overResult.winner != null &&
+            overResult.winner == state.players.firstOrNull { it.id == state.myPlayerId }?.name) ||
+            (overResult.isSolo && state.isNewBest)
+    )
+
     WordDuelAmbientBackdrop {
-        Scaffold(
+        Box(modifier = Modifier.fillMaxSize()) {
+            Scaffold(
             containerColor = Color.Transparent,
             modifier = Modifier
                 .fillMaxSize()
@@ -344,6 +354,16 @@ private fun WordDuelAppContent(
                     }
                 }
             }
+        }
+
+            // Full-screen edge-to-edge confetti overlay above header & cards
+            ConfettiBurst(
+                active = shouldCelebrate,
+                triggerKey = overResult,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .zIndex(10f),
+            )
         }
     }
 

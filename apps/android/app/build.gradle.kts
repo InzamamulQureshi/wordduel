@@ -12,8 +12,8 @@ android {
         applicationId = "com.wordduel.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 7
-        versionName = "2.0.0-beta.7"
+        versionCode = 8
+        versionName = "2.0.0-beta.8"
 
         buildConfigField(
             "String",

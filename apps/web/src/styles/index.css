@@ -264,7 +264,7 @@ body {
 }
 
 .animate-fade-up {
-  animation: fadeUp 300ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation: fadeUp 300ms cubic-bezier(0.2, 0, 0, 1) backwards;
 }
 
 .animate-score-pop {

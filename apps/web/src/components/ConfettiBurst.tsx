@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { createPortal } from 'react-dom';
 
 interface ConfettiPiece {
   id: number;
@@ -42,7 +43,7 @@ export function ConfettiBurst({ active }: ConfettiBurstProps) {
 
   if (!active) return null;
 
-  return (
+  return createPortal(
     <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-50 overflow-hidden">
       {pieces.map((p) => (
         <span
@@ -62,6 +63,7 @@ export function ConfettiBurst({ active }: ConfettiBurstProps) {
           }
         />
       ))}
-    </div>
+    </div>,
+    document.body,
   );
 }
