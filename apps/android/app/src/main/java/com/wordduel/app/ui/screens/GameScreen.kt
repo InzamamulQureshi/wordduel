@@ -302,8 +302,7 @@ fun GameScreen(
                         val secs = (gameRemainingSec % 60).toString().padStart(2, '0')
                         Text(
                             text = "$mins:$secs",
-                            style = MaterialTheme.typography.labelLarge.copy(fontFamily = FontFamily.Monospace),
-                            fontWeight = FontWeight.Bold,
+                            style = MaterialTheme.typography.labelLarge,
                             color = WordDuelWarn,
                         )
                     }
@@ -348,15 +347,7 @@ fun GameScreen(
                         )
                         Text(
                             text = "${turnRemainingSec}s",
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontFamily = FontFamily.Monospace,
-                                shadow = Shadow(
-                                    color = timerColor.copy(alpha = 0.5f),
-                                    offset = Offset.Zero,
-                                    blurRadius = 12f,
-                                ),
-                            ),
-                            fontWeight = FontWeight.ExtraBold,
+                            style = MaterialTheme.typography.titleMedium,
                             color = timerColor,
                             modifier = Modifier.alpha(if (isLowTurn) lowTurnAlpha else 1f),
                         )
@@ -465,15 +456,8 @@ fun GameScreen(
                     )
                     Spacer(Modifier.width(6.dp))
                     Text(
-                        text = "YOUR TURN!",
-                        style = MaterialTheme.typography.labelLarge.copy(
-                            shadow = Shadow(
-                                color = WordDuelWarn.copy(alpha = 0.45f),
-                                offset = Offset.Zero,
-                                blurRadius = 10f,
-                            ),
-                        ),
-                        fontWeight = FontWeight.ExtraBold,
+                        text = "YOUR TURN",
+                        style = MaterialTheme.typography.labelLarge,
                         color = WordDuelWarn,
                     )
                 }
@@ -526,14 +510,7 @@ fun GameScreen(
                                         append(upper.dropLast(1))
                                     }
                                     withStyle(
-                                        SpanStyle(
-                                            color = WordDuelWarn,
-                                            shadow = Shadow(
-                                                color = WordDuelWarn.copy(alpha = 0.6f),
-                                                offset = Offset.Zero,
-                                                blurRadius = 12f,
-                                            ),
-                                        ),
+                                        SpanStyle(color = WordDuelWarn),
                                     ) {
                                         append(upper.last().toString())
                                     }

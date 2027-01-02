@@ -1,4 +1,4 @@
-# ⚔️ Word Duel (v2.0.1)
+# ⚔️ Word Duel (v2.0.2)
 
 A fast-paced **real-time multiplayer** word chain game playable on desktop and mobile. Built with a modern TypeScript monorepo: **React 19 + Vite + Material You (Material 3)** on the frontend, and **Fastify 5 + Typed Socket.IO + Zod** with an instant in-memory English dictionary on the backend.
 

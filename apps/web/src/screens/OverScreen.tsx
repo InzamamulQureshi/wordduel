@@ -1,4 +1,4 @@
-import { Home, RotateCcw, Sparkles, Trophy } from 'lucide-react';
+import { Home, RotateCcw, Trophy } from 'lucide-react';
 import { ConfettiBurst } from '../components/ConfettiBurst';
 import { WordLogPanel } from '../components/WordLogPanel';
 import type { GameClientState } from '../store/gameStore';
@@ -37,13 +37,10 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
           border: shouldCelebrate
             ? `2px solid ${winnerAccent}`
             : '2px solid var(--md-outline-variant)',
-          boxShadow: shouldCelebrate
-            ? `0 4px 0 var(--wd-shadow), 0 0 36px -10px color-mix(in srgb, ${winnerAccent} 50%, transparent)`
-            : '0 4px 0 var(--wd-shadow)',
         }}
       >
         <span
-          className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-bold tracking-widest uppercase"
+          className="inline-flex items-center gap-1.5 rounded-md px-3 py-1 text-sm tracking-widest uppercase"
           style={{
             backgroundColor: 'var(--md-secondary-container)',
             color: 'var(--md-on-secondary-container)',
@@ -51,63 +48,56 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
           }}
         >
           <Trophy className="h-3.5 w-3.5" style={{ color: 'var(--wd-warn)' }} />
-          {isSolo ? '[ Solo Run Over ]' : '[ Game Over ]'}
+          {isSolo ? 'Run Over' : 'Game Over'}
         </span>
 
         {isSolo ? (
           <>
             <div
-              className="mt-5 text-xs font-bold tracking-widest uppercase"
+              className="mt-5 text-sm tracking-widest uppercase"
               style={{ color: 'var(--md-on-surface-variant)' }}
             >
-              Final Score
+              Score
             </div>
             <div
-              className="font-arcade animate-winner-pop mt-1 text-5xl"
-              style={{
-                color: 'var(--wd-warn)',
-                textShadow: '0 0 20px color-mix(in srgb, var(--wd-warn) 50%, transparent)',
-              }}
+              className="animate-winner-pop mt-1 text-6xl leading-none"
+              style={{ color: 'var(--wd-warn)' }}
             >
-              {soloScore} pts
+              {soloScore}
             </div>
           </>
         ) : (
           <>
             <div
-              className="mt-5 text-xs font-bold tracking-widest uppercase"
+              className="mt-5 text-sm tracking-widest uppercase"
               style={{ color: 'var(--md-on-surface-variant)' }}
             >
-              {result.draw ? 'Match Result' : 'Winner'}
+              {result.draw ? 'Result' : 'Winner'}
             </div>
             <div
-              className="font-arcade animate-winner-pop mt-1 break-words text-4xl uppercase tracking-wider sm:text-5xl"
-              style={{
-                color: winnerAccent,
-                textShadow: `0 0 22px color-mix(in srgb, ${winnerAccent} 50%, transparent)`,
-              }}
+              className="animate-winner-pop mt-1 break-words text-5xl leading-none uppercase sm:text-6xl"
+              style={{ color: winnerAccent }}
             >
-              {result.draw ? "It's a Tie!" : (result.winner ?? 'Unknown')}
+              {result.draw ? 'Tie' : (result.winner ?? 'Unknown')}
             </div>
           </>
         )}
 
-        <p className="mt-2.5 text-sm font-semibold" style={{ color: 'var(--md-error)' }}>
+        <p className="mt-2.5 text-base" style={{ color: 'var(--md-error)' }}>
           {result.reason}
-          {isSolo ? ` (${state.wordLog.length} words chained)` : ''}
+          {isSolo ? ` (${state.wordLog.length} words)` : ''}
         </p>
 
         {state.isNewBest && (
           <div
-            className="animate-winner-pop mt-4 inline-flex items-center gap-1.5 rounded-lg px-4 py-1.5 text-xs font-bold uppercase tracking-wider"
+            className="animate-winner-pop mt-3 inline-block rounded-md px-3 py-1 text-sm uppercase tracking-wider"
             style={{
-              backgroundColor: 'color-mix(in srgb, var(--wd-warn) 20%, transparent)',
+              backgroundColor: 'color-mix(in srgb, var(--wd-warn) 18%, transparent)',
               color: 'var(--wd-warn)',
-              border: '2px solid color-mix(in srgb, var(--wd-warn) 60%, transparent)',
+              border: '2px solid color-mix(in srgb, var(--wd-warn) 55%, transparent)',
             }}
           >
-            <Sparkles className="h-3.5 w-3.5" />
-            New Personal Best!
+            New Best
           </div>
         )}
 
@@ -115,30 +105,30 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
           {isSolo ? (
             <>
               <div
-                className="wd-arcade-panel p-4"
+                className="wd-arcade-panel p-3.5"
                 style={{
                   backgroundColor: 'var(--md-surface-container-highest)',
                   border: '2px solid var(--md-outline-variant)',
                 }}
               >
                 <div
-                  className="text-xs font-bold uppercase tracking-wider"
+                  className="text-xs uppercase tracking-wider"
                   style={{ color: 'var(--md-on-surface-variant)' }}
                 >
                   This Run
                 </div>
-                <div className="font-mono-code mt-1 text-3xl font-bold">{soloScore}</div>
+                <div className="mt-1 text-3xl leading-none">{soloScore}</div>
               </div>
               <div
-                className="wd-arcade-panel p-4"
+                className="wd-arcade-panel p-3.5"
                 style={{
                   backgroundColor: 'var(--md-primary-container)',
                   color: 'var(--md-on-primary-container)',
                   border: '2px solid var(--md-primary)',
                 }}
               >
-                <div className="text-xs font-bold uppercase tracking-wider">Best Record</div>
-                <div className="font-mono-code mt-1 text-3xl font-bold">{state.pbScore}</div>
+                <div className="text-xs uppercase tracking-wider">Best</div>
+                <div className="mt-1 text-3xl leading-none">{state.pbScore}</div>
               </div>
             </>
           ) : (
@@ -148,7 +138,7 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
               return (
                 <div
                   key={s.name}
-                  className="wd-arcade-panel min-w-0 overflow-hidden p-4"
+                  className="wd-arcade-panel min-w-0 overflow-hidden p-3.5"
                   style={{
                     backgroundColor: isWinner
                       ? idx === 0
@@ -165,10 +155,8 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
                       : '2px solid var(--md-outline-variant)',
                   }}
                 >
-                  <div className="truncate text-xs font-bold uppercase tracking-wider">
-                    {s.name}
-                  </div>
-                  <div className="font-mono-code mt-1 text-3xl font-bold">{s.score}</div>
+                  <div className="truncate text-sm uppercase tracking-wider">{s.name}</div>
+                  <div className="mt-1 text-3xl leading-none">{s.score}</div>
                 </div>
               );
             })
@@ -180,7 +168,7 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
             type="button"
             disabled={state.rematchStatus === 'pending' || state.rematchStatus === 'declined'}
             onClick={onRematch}
-            className={`wd-arcade-btn inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-50 ${
+            className={`wd-arcade-btn inline-flex flex-1 cursor-pointer items-center justify-center gap-2 py-3 text-base tracking-wide uppercase disabled:cursor-not-allowed disabled:opacity-45 ${
               state.rematchStatus === 'requested' ? 'animate-pulse-soft' : ''
             }`}
             style={{
@@ -193,7 +181,7 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
             {isSolo
               ? 'Play Again'
               : state.rematchStatus === 'requested'
-                ? 'Accept Rematch!'
+                ? 'Accept!'
                 : state.rematchStatus === 'pending'
                   ? 'Waiting...'
                   : 'Rematch'}
@@ -202,23 +190,20 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
           <button
             type="button"
             onClick={onMainMenu}
-            className="wd-arcade-btn inline-flex flex-1 cursor-pointer items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold tracking-wider uppercase"
+            className="wd-arcade-btn inline-flex flex-1 cursor-pointer items-center justify-center gap-2 py-3 text-base tracking-wide uppercase"
             style={{
               backgroundColor: 'var(--md-secondary-container)',
               color: 'var(--md-on-secondary-container)',
-              border: '1px solid var(--md-outline-variant)',
+              border: '2px solid var(--md-outline-variant)',
             }}
           >
             <Home className="h-4 w-4" />
-            Main Menu
+            Menu
           </button>
         </div>
 
         {state.rematchMessage && (
-          <p
-            className="mt-3 text-xs font-semibold"
-            style={{ color: 'var(--md-on-surface-variant)' }}
-          >
+          <p className="mt-3 text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
             {state.rematchMessage}
           </p>
         )}

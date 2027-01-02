@@ -2,12 +2,6 @@ package com.wordduel.app.ui.theme
 
 import android.os.Build
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -21,10 +15,8 @@ import androidx.compose.material3.dynamicDarkColorScheme
 import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.PlatformTextStyle
@@ -335,116 +327,112 @@ private val AmberLight = lightColorScheme(
     outlineVariant = Color(0xFFD1C5B4),
 )
 
-// Pixelify Sans (SIL OFL) bundled in res/font/ — crisp pixel typography with scanlines strictly behind cards.
-val PixelArcadeFont = FontFamily(
-    Font(R.font.pixelify_sans_regular, FontWeight.Normal),
-    Font(R.font.pixelify_sans_medium, FontWeight.Medium),
-    Font(R.font.pixelify_sans_semibold, FontWeight.SemiBold),
-    Font(R.font.pixelify_sans_bold, FontWeight.Bold),
-    Font(R.font.pixelify_sans_bold, FontWeight.ExtraBold),
+// Single cohesive font: Jersey 20 (SIL OFL) bundled in res/font/jersey_20.ttf.
+val JerseyFont = FontFamily(
+    Font(R.font.jersey_20, FontWeight.Normal),
 )
 
 private val NoFontPadding = PlatformTextStyle(includeFontPadding = false)
 
 private val WordDuelTypography = Typography(
     displaySmall = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 36.sp,
-        lineHeight = 40.sp,
-        fontWeight = FontWeight.Bold,
+        fontFamily = JerseyFont,
+        fontSize = 42.sp,
+        lineHeight = 46.sp,
+        fontWeight = FontWeight.Normal,
         letterSpacing = 1.sp,
         platformStyle = NoFontPadding,
     ),
     headlineLarge = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 30.sp,
-        lineHeight = 34.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.3.sp,
+        fontFamily = JerseyFont,
+        fontSize = 36.sp,
+        lineHeight = 40.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.5.sp,
         platformStyle = NoFontPadding,
     ),
     headlineMedium = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 26.sp,
-        lineHeight = 30.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.2.sp,
+        fontFamily = JerseyFont,
+        fontSize = 30.sp,
+        lineHeight = 34.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.3.sp,
         platformStyle = NoFontPadding,
     ),
     headlineSmall = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 22.sp,
-        lineHeight = 26.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.2.sp,
+        fontFamily = JerseyFont,
+        fontSize = 26.sp,
+        lineHeight = 30.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.3.sp,
         platformStyle = NoFontPadding,
     ),
     titleLarge = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 20.sp,
-        lineHeight = 24.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.2.sp,
+        fontFamily = JerseyFont,
+        fontSize = 24.sp,
+        lineHeight = 26.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.4.sp,
         platformStyle = NoFontPadding,
     ),
     titleMedium = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 18.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.SemiBold,
+        fontFamily = JerseyFont,
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.Normal,
         letterSpacing = 0.3.sp,
         platformStyle = NoFontPadding,
     ),
     titleSmall = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 15.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.SemiBold,
-        platformStyle = NoFontPadding,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 16.sp,
+        fontFamily = JerseyFont,
+        fontSize = 18.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.Normal,
         platformStyle = NoFontPadding,
     ),
+    bodyLarge = TextStyle(
+        fontFamily = JerseyFont,
+        fontSize = 19.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.Normal,
+        platformStyle = NoFontPadding,
+    ),
     bodyMedium = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 14.5.sp,
-        lineHeight = 20.sp,
+        fontFamily = JerseyFont,
+        fontSize = 17.sp,
+        lineHeight = 22.sp,
         fontWeight = FontWeight.Normal,
         platformStyle = NoFontPadding,
     ),
     bodySmall = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 13.sp,
-        lineHeight = 18.sp,
+        fontFamily = JerseyFont,
+        fontSize = 15.sp,
+        lineHeight = 19.sp,
         fontWeight = FontWeight.Normal,
         platformStyle = NoFontPadding,
     ),
     labelLarge = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 14.sp,
-        lineHeight = 18.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.3.sp,
+        fontFamily = JerseyFont,
+        fontSize = 16.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.4.sp,
         platformStyle = NoFontPadding,
     ),
     labelMedium = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 12.sp,
-        lineHeight = 16.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.4.sp,
+        fontFamily = JerseyFont,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.5.sp,
         platformStyle = NoFontPadding,
     ),
     labelSmall = TextStyle(
-        fontFamily = PixelArcadeFont,
-        fontSize = 11.sp,
-        lineHeight = 14.sp,
-        fontWeight = FontWeight.Medium,
-        letterSpacing = 0.4.sp,
+        fontFamily = JerseyFont,
+        fontSize = 13.sp,
+        lineHeight = 16.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 0.5.sp,
         platformStyle = NoFontPadding,
     ),
 )
@@ -500,35 +488,11 @@ fun WordDuelTheme(
     )
 }
 
-/** Retro arcade grid + Material You glow + subtle CRT scanlines & drifting scan beam. */
+/** Clean quiet grid backdrop matching apps/web (no heavy neon aura soup or scanlines). */
 @Composable
 fun WordDuelAmbientBackdrop(content: @Composable () -> Unit) {
     val surface = MaterialTheme.colorScheme.surface
-    val primaryGlow = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
-    val tertiaryGlow = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
-    val scanTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)
-    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.055f)
-    val scanlineColor = Color.Black.copy(alpha = 0.045f)
-
-    val driftTransition = rememberInfiniteTransition(label = "ambientDrift")
-    val drift by driftTransition.animateFloat(
-        initialValue = -0.02f,
-        targetValue = 0.02f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 8000, easing = FastOutSlowInEasing),
-            repeatMode = RepeatMode.Reverse,
-        ),
-        label = "glowDrift",
-    )
-    val beamProgress by driftTransition.animateFloat(
-        initialValue = -0.15f,
-        targetValue = 1.15f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 8500),
-            repeatMode = RepeatMode.Restart,
-        ),
-        label = "scanBeam",
-    )
+    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.045f)
 
     Box(
         modifier = Modifier
@@ -536,7 +500,7 @@ fun WordDuelAmbientBackdrop(content: @Composable () -> Unit) {
             .background(surface),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = 34.dp.toPx()
+            val step = 32.dp.toPx()
             var x = 0f
             while (x <= size.width) {
                 drawLine(
@@ -556,42 +520,6 @@ fun WordDuelAmbientBackdrop(content: @Composable () -> Unit) {
                     strokeWidth = 1f,
                 )
                 y += step
-            }
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(primaryGlow, Color.Transparent),
-                    center = Offset(size.width * (0.15f + drift), size.height * (0.10f - drift)),
-                    radius = size.maxDimension * 0.58f,
-                ),
-            )
-            drawRect(
-                brush = Brush.radialGradient(
-                    colors = listOf(tertiaryGlow, Color.Transparent),
-                    center = Offset(size.width * (0.85f - drift), size.height * (0.90f + drift)),
-                    radius = size.maxDimension * 0.58f,
-                ),
-            )
-            // Sweeping arcade scan beam
-            val beamCenter = size.height * beamProgress
-            val beamHalf = 55.dp.toPx()
-            drawRect(
-                brush = Brush.verticalGradient(
-                    colors = listOf(Color.Transparent, scanTint, Color.Transparent),
-                    startY = beamCenter - beamHalf,
-                    endY = beamCenter + beamHalf,
-                ),
-            )
-            // Ultra-subtle CRT scanlines
-            val lineStep = 4.dp.toPx()
-            var sy = 0f
-            while (sy <= size.height) {
-                drawLine(
-                    color = scanlineColor,
-                    start = Offset(0f, sy),
-                    end = Offset(size.width, sy),
-                    strokeWidth = 1.2f,
-                )
-                sy += lineStep
             }
         }
         content()

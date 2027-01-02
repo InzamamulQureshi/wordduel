@@ -255,8 +255,6 @@ fun LobbyScreen(
                                     shape = RoundedCornerShape(16.dp),
                                     colors = fieldColors,
                                     textStyle = MaterialTheme.typography.titleMedium.copy(
-                                        fontFamily = FontFamily.Monospace,
-                                        fontWeight = FontWeight.Bold,
                                         letterSpacing = 3.sp,
                                     ),
                                     keyboardOptions = KeyboardOptions(

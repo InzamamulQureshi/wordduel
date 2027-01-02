@@ -83,12 +83,11 @@ fun RulesDropdown(modifier: Modifier = Modifier) {
 
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "How to Play & Rules",
+                        text = "Rules",
                         style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.Bold,
                     )
                     Text(
-                        text = "Word chain, scoring formula & match modes",
+                        text = "Word chain, scoring & timers",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -116,11 +115,11 @@ fun RulesDropdown(modifier: Modifier = Modifier) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
 
                     RuleSection(
-                        title = "1. Word Chain Basics",
+                        title = "1. Chain Basics",
                         bullets = listOf(
-                            "Enter any valid English word (2+ letters, A–Z only) to open the chain.",
-                            "Every next word must start with the last letter of the previous word: tiger → rabbit → thorn → night.",
-                            "Words cannot be repeated within the same match.",
+                            "Open with any real English word (2+ letters, A–Z only).",
+                            "Each word starts with the last letter of the previous one: tiger -> rabbit -> thorn -> night",
+                            "No repeated words in the same match.",
                         ),
                     )
 
@@ -161,9 +160,9 @@ fun RulesDropdown(modifier: Modifier = Modifier) {
                     RuleSection(
                         title = "4. Match Controls",
                         bullets = listOf(
-                            "Mutual End Game lets either multiplayer player propose ending early by score.",
-                            "Rematch restarts inside the same room without re-entering a code.",
-                            "Reconnect Protection holds your seat for 25 seconds if your connection drops.",
+                            "Mutual end game settles by current score.",
+                            "Rematch stays inside the same room.",
+                            "Seat held for 25 seconds on brief disconnects.",
                         ),
                     )
                 }
@@ -197,8 +196,7 @@ private fun ScoreTierTile(
             )
             Text(
                 text = pointsLabel,
-                style = MaterialTheme.typography.labelSmall.copy(fontFamily = FontFamily.Monospace),
-                fontWeight = FontWeight.Bold,
+                style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.primary,
             )
         }

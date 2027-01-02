@@ -159,18 +159,11 @@ fun OverScreen(
 
                     Text(
                         text = when {
-                            isSolo -> "$soloScore pts"
-                            result.draw -> "It's a Tie!"
+                            isSolo -> "$soloScore"
+                            result.draw -> "Tie"
                             else -> result.winner ?: "Unknown"
                         },
-                        style = MaterialTheme.typography.headlineLarge.copy(
-                            shadow = Shadow(
-                                color = winnerAccent.copy(alpha = 0.45f),
-                                offset = Offset.Zero,
-                                blurRadius = 18f,
-                            ),
-                        ),
-                        fontWeight = FontWeight.ExtraBold,
+                        style = MaterialTheme.typography.displaySmall,
                         color = winnerAccent,
                         textAlign = TextAlign.Center,
                         modifier = Modifier.graphicsLayer {

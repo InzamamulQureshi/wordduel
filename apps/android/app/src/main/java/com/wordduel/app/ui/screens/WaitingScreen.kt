@@ -157,8 +157,6 @@ fun WaitingScreen(
                 Text(
                     text = roomCode,
                     style = MaterialTheme.typography.displaySmall.copy(
-                        fontFamily = FontFamily.Monospace,
-                        fontWeight = FontWeight.ExtraBold,
                         letterSpacing = 6.sp,
                     ),
                     color = MaterialTheme.colorScheme.primary,

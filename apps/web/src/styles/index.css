@@ -1,10 +1,10 @@
 @import "tailwindcss";
 
 :root {
-  /* Pixelify Sans for large retro-arcade display headings/HUD; Plus Jakarta Sans for razor-sharp small body text on 1x desktop screens */
-  --font-display: "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-game: "Jersey 20", ui-monospace, monospace;
+  --font-display: var(--font-game);
+  --font-sans: var(--font-game);
+  --font-mono: var(--font-game);
 
   /* Default dark M3 tokens until JS seeds dynamic palette */
   --md-primary: #cfbdfe;
@@ -34,144 +34,86 @@
   --md-outline: #948f99;
   --md-outline-variant: #49454e;
 
-  /* Playful WordDuel retro-arcade accents harmonized with Material You */
+  /* Game feedback accents */
   --wd-go: #34d399;
   --wd-on-go: #052e16;
   --wd-warn: #fbbf24;
   --wd-danger: #f87171;
-  --wd-grid-line: color-mix(in srgb, var(--md-on-surface) 5.5%, transparent);
-  --wd-shadow: color-mix(in srgb, #000000 45%, transparent);
+  --wd-grid-line: color-mix(in srgb, var(--md-on-surface) 4.5%, transparent);
+  --wd-shadow: color-mix(in srgb, #000000 38%, transparent);
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  font-size: 17px;
+}
+
 html,
 body {
   margin: 0;
   overflow-x: hidden;
-  font-family: var(--font-sans);
-  font-size: 15px;
-  font-weight: 500;
-  letter-spacing: 0.005em;
+  font-family: var(--font-game);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.025em;
+  line-height: 1.3;
   background-color: var(--md-surface);
   color: var(--md-on-surface);
-  -webkit-font-smoothing: antialiased;
-  transition: background-color 260ms ease, color 260ms ease;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 h1,
 h2,
-.font-arcade {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-synthesis: none;
-  letter-spacing: 0.03em;
-}
-
+h3,
 button,
 input,
 select,
-textarea {
-  font-family: var(--font-sans);
-  font-synthesis: none;
-}
-
-button.font-arcade,
-input.font-arcade {
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-synthesis: none;
-}
-
+textarea,
+.font-arcade,
 .font-mono-code {
-  font-family: var(--font-mono);
+  font-family: var(--font-game);
+  font-weight: 400;
+  font-synthesis: none;
 }
 
-/* Retro arcade grid + ambient Material You glow */
+/* Quiet grid backdrop — restrained, no rainbow aura soup or CRT gimmicks */
 .wd-ambient-bg {
   position: relative;
-  background-image: radial-gradient(
-      circle at 14% 12%,
-      color-mix(in srgb, var(--md-primary) 16%, transparent) 0%,
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 86% 86%,
-      color-mix(in srgb, var(--md-tertiary) 15%, transparent) 0%,
-      transparent 42%
-    ),
-    radial-gradient(
-      circle at 50% 0%,
-      color-mix(in srgb, var(--wd-warn) 7%, transparent) 0%,
-      transparent 38%
-    ), linear-gradient(var(--wd-grid-line) 1px, transparent 1px),
+  background-color: var(--md-surface);
+  background-image: linear-gradient(var(--wd-grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--wd-grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+  background-size: 32px 32px;
 }
 
-/* Subtle CRT scanlines placed BEHIND UI cards (z-index: 0) so text stays razor sharp */
-.wd-ambient-bg::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 0;
-  background: repeating-linear-gradient(
-    to bottom,
-    transparent 0px,
-    transparent 3px,
-    rgba(0, 0, 0, 0.035) 3px,
-    rgba(0, 0, 0, 0.035) 4px
-  );
-}
-
-/* Slow retro arcade scan beam sweeping down the backdrop */
-.wd-scan-beam {
-  position: fixed;
-  inset-inline: 0;
-  top: 0;
-  height: 110px;
-  pointer-events: none;
-  z-index: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    color-mix(in srgb, var(--md-primary) 5%, transparent),
-    transparent
-  );
-  animation: scanBeam 9s linear infinite;
-}
-
-/* Crisp retro arcade cabinet panel with hard pixel offset shadow */
+/* Crisp flat panel with subtle hard bottom lip */
 .wd-arcade-panel {
-  border-radius: 16px;
-  box-shadow: 0 4px 0 var(--wd-shadow), inset 0 1px 0
-    color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 3px 0 var(--wd-shadow);
 }
 
-/* Chunky press-down arcade button feel */
+/* Tactile press-down button */
 .wd-arcade-btn,
 .wd-btn-glow {
-  box-shadow: 0 4px 0 color-mix(in srgb, #000000 42%, transparent);
-  transition: transform 90ms steps(2, end), box-shadow 90ms steps(2, end), filter 140ms ease;
+  border-radius: 8px;
+  box-shadow: 0 3px 0 color-mix(in srgb, #000000 36%, transparent);
+  transition: transform 80ms steps(2, end), box-shadow 80ms steps(2, end), filter 120ms ease;
 }
 
 .wd-arcade-btn:hover:not(:disabled),
 .wd-btn-glow:hover:not(:disabled) {
-  filter: brightness(1.08);
-  box-shadow: 0 4px 0 color-mix(in srgb, #000000 42%, transparent), 0 0 18px -4px
-    color-mix(in srgb, var(--md-primary) 55%, transparent);
+  filter: brightness(1.07);
 }
 
 .wd-arcade-btn:active:not(:disabled),
 .wd-btn-glow:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 color-mix(in srgb, #000000 42%, transparent);
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 color-mix(in srgb, #000000 36%, transparent);
 }
 
-/* Segmented retro arcade energy bar overlay */
+/* Segmented timer bar */
 .wd-arcade-bar {
   position: relative;
 }
@@ -183,18 +125,18 @@ input.font-arcade {
   background: repeating-linear-gradient(
     90deg,
     transparent 0px,
-    transparent 8px,
-    rgba(0, 0, 0, 0.28) 8px,
-    rgba(0, 0, 0, 0.28) 10px
+    transparent 10px,
+    rgba(0, 0, 0, 0.24) 10px,
+    rgba(0, 0, 0, 0.24) 12px
   );
 }
 
-/* Smooth collapsible accordion without height jump */
+/* Smooth collapsible accordion */
 .wd-collapse {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 260ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease;
+  transition: grid-template-rows 240ms cubic-bezier(0.2, 0, 0, 1), opacity 180ms ease;
 }
 .wd-collapse.open {
   grid-template-rows: 1fr;
@@ -205,15 +147,6 @@ input.font-arcade {
 }
 
 /* Keyframes */
-@keyframes scanBeam {
-  0% {
-    transform: translateY(-120px);
-  }
-  100% {
-    transform: translateY(105vh);
-  }
-}
-
 @keyframes arcadeBlink {
   0%,
   49% {
@@ -221,27 +154,17 @@ input.font-arcade {
   }
   50%,
   100% {
-    opacity: 0.25;
-  }
-}
-
-@keyframes marqueeFloat {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-3px);
+    opacity: 0.35;
   }
 }
 
 @keyframes chipPop {
   0% {
     opacity: 0;
-    transform: scale(0.7) translateY(8px);
+    transform: scale(0.76) translateY(6px);
   }
   65% {
-    transform: scale(1.08) translateY(-2px);
+    transform: scale(1.05) translateY(-1px);
   }
   100% {
     opacity: 1;
@@ -256,11 +179,11 @@ input.font-arcade {
   }
   18%,
   54% {
-    transform: translateX(-8px);
+    transform: translateX(-7px);
   }
   36%,
   72% {
-    transform: translateX(8px);
+    transform: translateX(7px);
   }
   88% {
     transform: translateX(-3px);
@@ -270,11 +193,11 @@ input.font-arcade {
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(14px) scale(0.98);
+    transform: translateY(10px);
   }
   to {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 }
 
@@ -283,7 +206,7 @@ input.font-arcade {
     transform: scale(1);
   }
   35% {
-    transform: scale(1.26);
+    transform: scale(1.2);
   }
   100% {
     transform: scale(1);
@@ -292,15 +215,15 @@ input.font-arcade {
 
 @keyframes letterBounce {
   0% {
-    transform: scale(0.68) rotate(-6deg);
-    opacity: 0.4;
+    transform: scale(0.78);
+    opacity: 0.5;
   }
   55% {
-    transform: scale(1.18) rotate(3deg);
+    transform: scale(1.12);
     opacity: 1;
   }
   100% {
-    transform: scale(1) rotate(0deg);
+    transform: scale(1);
     opacity: 1;
   }
 }
@@ -308,40 +231,24 @@ input.font-arcade {
 @keyframes floatBurst {
   0% {
     opacity: 0;
-    transform: translate(-50%, 10px) scale(0.72);
+    transform: translate(-50%, 8px) scale(0.8);
   }
   18% {
     opacity: 1;
-    transform: translate(-50%, -10px) scale(1.14);
+    transform: translate(-50%, -10px) scale(1.08);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -58px) scale(0.95);
-  }
-}
-
-@keyframes yourTurnGlow {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wd-warn) 30%, transparent), 0 3px 0
-      color-mix(in srgb, #000000 35%, transparent);
-  }
-  50% {
-    box-shadow: 0 0 20px 2px color-mix(in srgb, var(--wd-warn) 44%, transparent), 0 3px 0
-      color-mix(in srgb, #000000 35%, transparent);
+    transform: translate(-50%, -52px) scale(0.96);
   }
 }
 
 @keyframes acceptFlash {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wd-go) 60%, transparent), 0 4px 0 var(--wd-shadow);
-  }
-  45% {
-    box-shadow: 0 0 26px 4px color-mix(in srgb, var(--wd-go) 46%, transparent), 0 4px 0
-      var(--wd-shadow);
+    border-color: var(--wd-go);
   }
   100% {
-    box-shadow: 0 4px 0 var(--wd-shadow);
+    border-color: var(--md-outline-variant);
   }
 }
 
@@ -349,26 +256,24 @@ input.font-arcade {
   0%,
   100% {
     opacity: 1;
-    transform: scale(1);
   }
   50% {
-    opacity: 0.7;
-    transform: scale(1.04);
+    opacity: 0.55;
   }
 }
 
 @keyframes winnerPop {
   0% {
     opacity: 0;
-    transform: scale(0.68) translateY(10px);
+    transform: scale(0.82);
   }
   65% {
     opacity: 1;
-    transform: scale(1.08) translateY(-2px);
+    transform: scale(1.05);
   }
   100% {
     opacity: 1;
-    transform: scale(1) translateY(0);
+    transform: scale(1);
   }
 }
 
@@ -402,35 +307,31 @@ input.font-arcade {
 }
 
 .animate-chip-pop {
-  animation: chipPop 240ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation: chipPop 220ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
 .animate-shake {
-  animation: shake 340ms steps(6, end);
+  animation: shake 300ms steps(6, end);
 }
 
 .animate-fade-up {
-  animation: fadeUp 280ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  animation: fadeUp 220ms ease-out backwards;
 }
 
 .animate-score-pop {
-  animation: scorePop 280ms steps(5, end);
+  animation: scorePop 240ms steps(4, end);
 }
 
 .animate-letter-bounce {
-  animation: letterBounce 340ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation: letterBounce 280ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
 .animate-float-burst {
-  animation: floatBurst 1050ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-
-.animate-turn-glow {
-  animation: yourTurnGlow 1.5s ease-in-out infinite;
+  animation: floatBurst 950ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .animate-accept-flash {
-  animation: acceptFlash 520ms ease-out;
+  animation: acceptFlash 450ms ease-out;
 }
 
 .animate-pulse-soft {
@@ -438,15 +339,11 @@ input.font-arcade {
 }
 
 .animate-winner-pop {
-  animation: winnerPop 440ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation: winnerPop 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
 .animate-arcade-blink {
   animation: arcadeBlink 1.1s steps(2, start) infinite;
-}
-
-.animate-marquee-float {
-  animation: marqueeFloat 2.8s ease-in-out infinite;
 }
 
 .wd-dots::after {
@@ -457,7 +354,7 @@ input.font-arcade {
   animation: dotsCycle 1.2s steps(4, end) infinite;
 }
 
-/* Crisp 8-bit square pixel confetti */
+/* Crisp square confetti */
 .wd-confetti-piece {
   position: fixed;
   top: -14px;
@@ -468,15 +365,11 @@ input.font-arcade {
 }
 
 .wd-card-surface {
-  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform
-    160ms ease;
+  transition: border-color 160ms ease, background-color 160ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wd-scan-beam,
   .animate-arcade-blink,
-  .animate-marquee-float,
-  .animate-turn-glow,
   .animate-pulse-soft {
     animation: none;
   }

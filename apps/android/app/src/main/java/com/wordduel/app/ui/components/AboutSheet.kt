@@ -34,8 +34,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.wordduel.app.BuildConfig
 import kotlinx.coroutines.Dispatchers
@@ -84,7 +82,7 @@ fun AboutDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(14.dp),
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -105,11 +103,10 @@ fun AboutDialog(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
-                        Text(
-                            text = "About WordDuel",
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.ExtraBold,
-                        )
+                    Text(
+                        text = "About WordDuel",
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                         Surface(
                             shape = RoundedCornerShape(50),
                             color = MaterialTheme.colorScheme.tertiaryContainer,
@@ -297,15 +294,11 @@ private fun InfoRow(
         Text(
             text = label,
             style = MaterialTheme.typography.bodySmall,
-            fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(
             text = value,
-            style = MaterialTheme.typography.bodySmall.copy(
-                fontFamily = if (mono) FontFamily.Monospace else FontFamily.Default,
-            ),
-            fontWeight = FontWeight.SemiBold,
+            style = MaterialTheme.typography.bodySmall,
             color = valueColor,
         )
     }

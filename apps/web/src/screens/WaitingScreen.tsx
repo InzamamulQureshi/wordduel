@@ -34,8 +34,8 @@ export function WaitingScreen({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: 'Join my WordDuel match!',
-          text: `Join my WordDuel room with code ${roomCode}`,
+          title: 'Join my WordDuel match',
+          text: `Join my WordDuel room: ${roomCode}`,
           url: shareUrl,
         });
         return;
@@ -53,7 +53,7 @@ export function WaitingScreen({
   };
 
   return (
-    <div className="animate-fade-up mx-auto w-full max-w-xl space-y-4">
+    <div className="animate-fade-up mx-auto w-full max-w-lg">
       <div
         className="wd-arcade-panel p-6 text-center sm:p-8"
         style={{
@@ -62,11 +62,11 @@ export function WaitingScreen({
         }}
       >
         <span
-          className="inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold tracking-widest uppercase"
+          className="inline-flex items-center gap-2 rounded-md px-3 py-1 text-sm tracking-wider uppercase"
           style={{
             backgroundColor: 'var(--md-secondary-container)',
             color: 'var(--md-on-secondary-container)',
-            border: '1px solid var(--md-primary)',
+            border: '1px solid var(--md-outline-variant)',
           }}
         >
           <span
@@ -74,33 +74,32 @@ export function WaitingScreen({
             style={{ backgroundColor: 'var(--wd-warn)' }}
           />
           <span>
-            Waiting for Player 2<span className="wd-dots" />
+            Waiting for opponent
+            <span className="wd-dots" />
           </span>
         </span>
 
         <p
-          className="mt-6 text-xs font-bold tracking-widest uppercase"
+          className="mt-6 text-sm tracking-widest uppercase"
           style={{ color: 'var(--md-on-surface-variant)' }}
         >
           Room Code
         </p>
 
         <div
-          className="font-arcade wd-arcade-panel mx-auto mt-3 inline-block px-7 py-4 text-4xl tracking-[0.22em] select-all sm:text-6xl sm:tracking-[0.28em]"
+          className="wd-arcade-panel mx-auto mt-2 inline-block px-7 py-3 text-5xl tracking-[0.22em] select-all sm:text-6xl"
           style={{
             color: 'var(--wd-warn)',
             backgroundColor: 'var(--md-surface-container-highest)',
             border: '2px solid var(--md-primary)',
-            boxShadow:
-              '0 4px 0 var(--wd-shadow), 0 0 28px -6px color-mix(in srgb, var(--md-primary) 50%, transparent)',
           }}
         >
           {roomCode}
         </div>
 
-        <p className="mt-4 text-sm font-medium" style={{ color: 'var(--md-on-surface-variant)' }}>
-          {mode === 'elimination' ? 'Elimination' : 'Penalty (-3 pts)'} •{' '}
-          {turnSeconds > 0 ? `${turnSeconds}s turn` : 'No turn timer'} •{' '}
+        <p className="mt-4 text-base" style={{ color: 'var(--md-on-surface-variant)' }}>
+          {mode === 'elimination' ? 'Elimination' : 'Penalty (−3 pts)'} •{' '}
+          {turnSeconds > 0 ? `${turnSeconds}s turn` : 'No timer'} •{' '}
           {gameDuration > 0 ? `${Math.round(gameDuration / 60)}m match` : 'Unlimited'}
         </p>
 
@@ -108,24 +107,24 @@ export function WaitingScreen({
           <button
             type="button"
             onClick={() => void handleCopyCode()}
-            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold uppercase tracking-wider"
+            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-base tracking-wide uppercase"
             style={{
               backgroundColor: 'var(--md-primary)',
               color: 'var(--md-on-primary)',
             }}
           >
             {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? 'Copied!' : 'Copy Code'}
+            {copied ? 'Copied' : 'Copy Code'}
           </button>
 
           <button
             type="button"
             onClick={() => void handleShareInvite()}
-            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold uppercase tracking-wider"
+            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-base tracking-wide uppercase"
             style={{
               backgroundColor: 'var(--md-secondary-container)',
               color: 'var(--md-on-secondary-container)',
-              border: '1px solid var(--md-outline-variant)',
+              border: '2px solid var(--md-outline-variant)',
             }}
           >
             <Share2 className="h-4 w-4" />
@@ -136,11 +135,11 @@ export function WaitingScreen({
         <button
           type="button"
           onClick={onCancel}
-          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-80"
+          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-sm uppercase opacity-75 hover:opacity-100"
           style={{ color: 'var(--md-on-surface-variant)' }}
         >
-          <X className="h-3.5 w-3.5" />
-          Cancel &amp; Return to Lobby
+          <X className="h-4 w-4" />
+          Cancel
         </button>
       </div>
     </div>

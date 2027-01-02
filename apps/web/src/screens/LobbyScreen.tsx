@@ -4,7 +4,7 @@ import type {
   JoinRoomPayload,
   StartSoloPayload,
 } from '@wordduel/shared';
-import { BookOpen, ChevronDown, Flame, Swords, Trophy, User, Users } from 'lucide-react';
+import { BookOpen, ChevronDown, Swords, User, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const SAVED_NAME_KEY = 'wordduel_name';
@@ -20,10 +20,10 @@ interface LobbyScreenProps {
 }
 
 const SCORING_TIERS = [
-  { len: '2-4 letters', pts: '1 pt' },
+  { len: '2–4 letters', pts: '1 pt' },
   { len: '5 letters', pts: '3 pts (+1)' },
   { len: '6 letters', pts: '4 pts (+1)' },
-  { len: '7+ letters', pts: '(len-3) + 3' },
+  { len: '7+ letters', pts: '(len − 3) + 3' },
 ];
 
 export function LobbyScreen({
@@ -44,18 +44,15 @@ export function LobbyScreen({
     }
   });
 
-  // Multiplayer Create
   const [turnSeconds, setTurnSeconds] = useState<number>(15);
   const [durationPreset, setDurationPreset] = useState<string>('300');
   const [customSeconds, setCustomSeconds] = useState<string>('90');
   const [mode, setMode] = useState<GameMode>('elimination');
   const [createErr, setCreateErr] = useState<string>('');
 
-  // Multiplayer Join
   const [joinCode, setJoinCode] = useState<string>(initialRoomCode);
   const [joinErr, setJoinErr] = useState<string>('');
 
-  // Solo
   const [soloTimer, setSoloTimer] = useState<number>(15);
   const [soloMode, setSoloMode] = useState<GameMode>('elimination');
   const [rulesOpen, setRulesOpen] = useState<boolean>(false);
@@ -86,7 +83,7 @@ export function LobbyScreen({
     if (durationPreset === 'custom') {
       gameDuration = Number.parseInt(customSeconds, 10) || 0;
       if (gameDuration < 30 || gameDuration > 3600) {
-        setCreateErr('Custom duration must be between 30 and 3600 seconds.');
+        setCreateErr('Custom duration must be 30–3600 seconds.');
         return;
       }
     }
@@ -123,147 +120,92 @@ export function LobbyScreen({
   };
 
   const rulesBody = (
-    <div className="space-y-4 text-xs leading-relaxed sm:text-sm">
+    <div className="space-y-4 text-sm leading-snug">
       <div>
-        <h3 className="font-bold tracking-widest uppercase" style={{ color: 'var(--md-primary)' }}>
-          1. Word Chain Basics
+        <h3 className="tracking-wider uppercase" style={{ color: 'var(--md-primary)' }}>
+          1. Chain Basics
         </h3>
-        <ul className="mt-1.5 list-disc space-y-1 pl-4">
-          <li>Enter any valid English word (2+ letters, A–Z only) to open the chain.</li>
+        <ul
+          className="mt-1 list-disc space-y-1 pl-4"
+          style={{ color: 'var(--md-on-surface-variant)' }}
+        >
+          <li>Open with any real English word (2+ letters, A–Z only).</li>
           <li>
-            Every next word must start with the <strong>last letter</strong> of the previous word:
-            <span className="ml-1 font-bold" style={{ color: 'var(--wd-warn)' }}>
-              tiger → rabbit → thorn → night
+            Each word starts with the last letter of the previous one:{' '}
+            <span style={{ color: 'var(--wd-warn)' }}>
+              tiger -&gt; rabbit -&gt; thorn -&gt; night
             </span>
-            .
           </li>
-          <li>Words cannot be repeated within the same match.</li>
+          <li>No repeated words in the same match.</li>
         </ul>
       </div>
 
       <div>
-        <h3 className="font-bold tracking-widest uppercase" style={{ color: 'var(--md-primary)' }}>
+        <h3 className="tracking-wider uppercase" style={{ color: 'var(--md-primary)' }}>
           2. Mistakes &amp; Timers
         </h3>
-        <ul className="mt-1.5 list-disc space-y-1 pl-4">
+        <ul
+          className="mt-1 list-disc space-y-1 pl-4"
+          style={{ color: 'var(--md-on-surface-variant)' }}
+        >
+          <li>Wrong start letter, repeat, unknown word, or timeout counts as a mistake.</li>
           <li>
-            Wrong starting letter, repeat word, unrecognized word, or timeout counts as a mistake.
+            <span style={{ color: 'var(--md-on-surface)' }}>Elimination:</span> 1 mistake ends the
+            match.
           </li>
           <li>
-            <strong>Elimination:</strong> 1 mistake ends the match immediately.
+            <span style={{ color: 'var(--md-on-surface)' }}>Penalty:</span> −3 pts (min 0) and
+            passes turn.
           </li>
-          <li>
-            <strong>Penalty:</strong> Each mistake deducts <strong>3 points</strong> (floored at 0)
-            and passes the turn.
-          </li>
-          <li>
-            <strong>Match Clock:</strong> Highest score when the clock expires wins (ties draw).
-          </li>
+          <li>Highest score when match clock ends wins. Ties draw.</li>
         </ul>
       </div>
 
       <div>
-        <h3 className="font-bold tracking-widest uppercase" style={{ color: 'var(--md-primary)' }}>
-          3. Scoring Formula
+        <h3 className="tracking-wider uppercase" style={{ color: 'var(--md-primary)' }}>
+          3. Scoring
         </h3>
-        <div className="mt-2 flex flex-col gap-2">
+        <div className="mt-1.5 flex flex-col gap-1.5">
           {SCORING_TIERS.map((tier) => (
             <div
               key={tier.len}
-              className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 whitespace-nowrap"
+              className="flex items-center justify-between rounded-lg px-3 py-1.5 whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--md-surface-container-highest)',
                 border: '1px solid var(--md-outline-variant)',
               }}
             >
-              <span className="font-semibold" style={{ color: 'var(--md-on-surface)' }}>
-                {tier.len}
-              </span>
-              <span className="font-mono-code font-bold" style={{ color: 'var(--wd-go)' }}>
-                {tier.pts}
-              </span>
+              <span style={{ color: 'var(--md-on-surface)' }}>{tier.len}</span>
+              <span style={{ color: 'var(--wd-go)' }}>{tier.pts}</span>
             </div>
           ))}
         </div>
       </div>
 
       <div>
-        <h3 className="font-bold tracking-widest uppercase" style={{ color: 'var(--md-primary)' }}>
-          4. Match Controls
+        <h3 className="tracking-wider uppercase" style={{ color: 'var(--md-primary)' }}>
+          4. Controls
         </h3>
-        <ul className="mt-1.5 list-disc space-y-1 pl-4">
-          <li>
-            <strong>Mutual End Game:</strong> Propose ending early to settle by current score.
-          </li>
-          <li>
-            <strong>Rematch:</strong> Rematch inside the same room without a new code.
-          </li>
-          <li>
-            <strong>Reconnect Shield:</strong> Your seat is held for <strong>25 seconds</strong> if
-            you drop briefly.
-          </li>
+        <ul
+          className="mt-1 list-disc space-y-1 pl-4"
+          style={{ color: 'var(--md-on-surface-variant)' }}
+        >
+          <li>Mutual end game settles by current score.</li>
+          <li>Rematch stays inside the same room.</li>
+          <li>Seat held for 25 seconds on brief disconnects.</li>
         </ul>
       </div>
     </div>
   );
 
   return (
-    <div className="animate-fade-up w-full space-y-5">
-      {/* Desktop / Tablet Hero Arcade Marquee */}
-      <section
-        className="wd-arcade-panel flex flex-col items-start justify-between gap-4 p-4 sm:flex-row sm:items-center sm:p-5 lg:p-6"
-        style={{
-          backgroundColor: 'var(--md-surface-container-low)',
-          border: '2px solid var(--md-outline-variant)',
-        }}
-      >
-        <div className="space-y-1">
-          <h2 className="font-arcade animate-marquee-float text-2xl tracking-wider uppercase sm:text-3xl lg:text-4xl">
-            Chain Fast. Score Big.
-          </h2>
-          <p className="text-xs sm:text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
-            Outsmart friends in real-time 1v1 duels or push your record in Solo Endless.
-          </p>
-        </div>
-
-        <div className="flex w-full shrink-0 gap-2.5 sm:w-auto">
+    <div className="animate-fade-up grid w-full grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
+      {/* Left Play Area */}
+      <div className="space-y-4 lg:col-span-7 xl:col-span-8">
+        {/* Top Row: Sliding Mode Switcher + Compact Personal Best */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-stretch">
           <div
-            className="wd-arcade-panel flex flex-1 flex-col items-center px-4 py-2.5 sm:min-w-[112px] sm:flex-none"
-            style={{
-              backgroundColor: 'var(--md-primary-container)',
-              color: 'var(--md-on-primary-container)',
-              border: '2px solid var(--md-primary)',
-            }}
-          >
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase opacity-85">
-              <Trophy className="h-3 w-3" style={{ color: 'var(--wd-warn)' }} />
-              Best
-            </span>
-            <span className="font-arcade text-xl sm:text-2xl">{pbScore}</span>
-          </div>
-          <div
-            className="wd-arcade-panel flex flex-1 flex-col items-center px-4 py-2.5 sm:min-w-[112px] sm:flex-none"
-            style={{
-              backgroundColor: 'var(--md-tertiary-container)',
-              color: 'var(--md-on-tertiary-container)',
-              border: '2px solid var(--md-tertiary)',
-            }}
-          >
-            <span className="inline-flex items-center gap-1 text-[10px] font-bold tracking-widest uppercase opacity-85">
-              <Flame className="h-3 w-3" />
-              Chain
-            </span>
-            <span className="font-arcade text-xl sm:text-2xl">{pbChain}</span>
-          </div>
-        </div>
-      </section>
-
-      {/* Fluid 12-col Arena: Left 7 cols Play Cabinet / Right 5 cols Always-Visible Rules on Desktop */}
-      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-start">
-        <div className="space-y-4 lg:col-span-7 xl:col-span-8">
-          {/* Sliding Retro Tab Switcher */}
-          <div
-            className="wd-arcade-panel relative grid grid-cols-2 p-1"
+            className="wd-arcade-panel relative grid flex-1 grid-cols-2 p-1"
             style={{
               backgroundColor: 'var(--md-surface-container-high)',
               border: '2px solid var(--md-outline-variant)',
@@ -271,7 +213,7 @@ export function LobbyScreen({
           >
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-xl transition-transform duration-250 ease-out"
+              className="pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] rounded-lg transition-transform duration-200 ease-out"
               style={{
                 backgroundColor: 'var(--md-secondary-container)',
                 border: '1px solid var(--md-primary)',
@@ -281,7 +223,7 @@ export function LobbyScreen({
             <button
               type="button"
               onClick={() => setTab('multi')}
-              className="relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold tracking-wider uppercase transition-colors"
+              className="relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2.5 text-base tracking-wide uppercase transition-colors"
               style={{
                 color:
                   tab === 'multi'
@@ -295,7 +237,7 @@ export function LobbyScreen({
             <button
               type="button"
               onClick={() => setTab('solo')}
-              className="relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-xl py-3 text-sm font-bold tracking-wider uppercase transition-colors"
+              className="relative z-10 flex cursor-pointer items-center justify-center gap-2 rounded-lg py-2.5 text-base tracking-wide uppercase transition-colors"
               style={{
                 color:
                   tab === 'solo'
@@ -304,309 +246,78 @@ export function LobbyScreen({
               }}
             >
               <User className="h-4 w-4" />
-              Solo Endless
+              Solo
             </button>
           </div>
 
-          {tab === 'multi' ? (
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-stretch">
-              {/* Left Column: Display Name + Join Room */}
-              <div className="flex flex-col gap-4">
-                <div
-                  className="wd-arcade-panel p-4 sm:p-5"
-                  style={{
-                    backgroundColor: 'var(--md-surface-container)',
-                    border: '2px solid var(--md-outline-variant)',
-                  }}
-                >
-                  <label
-                    htmlFor="player-name"
-                    className="block text-xs font-bold tracking-widest uppercase"
-                    style={{ color: 'var(--md-on-surface-variant)' }}
-                  >
-                    Display Name
-                  </label>
-                  <input
-                    id="player-name"
-                    type="text"
-                    value={name}
-                    onChange={(e) => {
-                      setName(e.target.value);
-                      if (createErr) setCreateErr('');
-                      if (joinErr) setJoinErr('');
-                    }}
-                    maxLength={16}
-                    placeholder="Enter player name..."
-                    autoComplete="off"
-                    className="mt-2 w-full rounded-xl px-4 py-3 text-base font-semibold outline-none transition-shadow focus:ring-2"
-                    style={{
-                      backgroundColor: 'var(--md-surface-container-highest)',
-                      color: 'var(--md-on-surface)',
-                      border: '2px solid var(--md-outline-variant)',
-                    }}
-                  />
-                </div>
-
-                {/* Join Room Card */}
-                <form
-                  onSubmit={handleJoin}
-                  className="wd-arcade-panel flex flex-1 flex-col justify-between p-4 sm:p-5"
-                  style={{
-                    backgroundColor: 'var(--md-surface-container)',
-                    border: initialRoomCode
-                      ? '2px solid var(--md-primary)'
-                      : '2px solid var(--md-outline-variant)',
-                  }}
-                >
-                  <div>
-                    <div className="flex items-center justify-between">
-                      <h2 className="text-base font-bold tracking-wider uppercase">Join a Match</h2>
-                      {initialRoomCode && (
-                        <span
-                          className="rounded-md px-2 py-0.5 text-[10px] font-bold uppercase"
-                          style={{
-                            backgroundColor: 'var(--md-primary-container)',
-                            color: 'var(--md-on-primary-container)',
-                          }}
-                        >
-                          Invite Link
-                        </span>
-                      )}
-                    </div>
-                    <p className="mt-1 text-xs" style={{ color: 'var(--md-on-surface-variant)' }}>
-                      Enter a 5-character room code from your friend.
-                    </p>
-                  </div>
-
-                  <div className="mt-4">
-                    <div className="flex flex-col gap-2.5 sm:flex-row">
-                      <input
-                        type="text"
-                        value={joinCode}
-                        onChange={(e) => {
-                          setJoinCode(
-                            e.target.value
-                              .toUpperCase()
-                              .replace(/[^A-Z0-9]/g, '')
-                              .slice(0, 5),
-                          );
-                          if (joinErr) setJoinErr('');
-                        }}
-                        maxLength={5}
-                        placeholder="CODE"
-                        aria-label="Room code"
-                        autoComplete="off"
-                        className="font-mono-code w-full rounded-xl px-4 py-3 text-center text-lg font-bold tracking-[0.22em] uppercase outline-none sm:w-36"
-                        style={{
-                          backgroundColor: 'var(--md-surface-container-highest)',
-                          color: 'var(--wd-warn)',
-                          border: '2px solid var(--md-outline-variant)',
-                        }}
-                      />
-                      <button
-                        type="submit"
-                        disabled={!connected}
-                        className="wd-arcade-btn flex-1 cursor-pointer rounded-xl px-5 py-3 text-sm font-bold tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-50"
-                        style={{
-                          backgroundColor: 'var(--md-primary)',
-                          color: 'var(--md-on-primary)',
-                        }}
-                      >
-                        Join Room
-                      </button>
-                    </div>
-                    {joinErr && (
-                      <p className="mt-2 text-xs font-bold" style={{ color: 'var(--md-error)' }}>
-                        {joinErr}
-                      </p>
-                    )}
-                  </div>
-                </form>
-              </div>
-
-              {/* Right Column: Create Room Card */}
-              <form
-                onSubmit={handleCreate}
-                className="wd-arcade-panel flex flex-col justify-between space-y-4 p-4 sm:p-5"
-                style={{
-                  backgroundColor: 'var(--md-surface-container)',
-                  border: '2px solid var(--md-outline-variant)',
-                }}
+          <div className="grid grid-cols-2 gap-2.5 sm:flex sm:shrink-0">
+            <div
+              className="wd-arcade-panel flex items-center justify-center gap-2 px-3.5 py-2 sm:flex-col sm:gap-0 sm:px-4"
+              style={{
+                backgroundColor: 'var(--md-surface-container)',
+                border: '2px solid var(--md-outline-variant)',
+              }}
+            >
+              <span
+                className="text-xs tracking-wider uppercase"
+                style={{ color: 'var(--md-on-surface-variant)' }}
               >
-                <div className="flex items-center gap-2">
-                  <Swords className="h-4 w-4" style={{ color: 'var(--md-primary)' }} />
-                  <h2 className="text-base font-bold tracking-wider uppercase">Create Room</h2>
-                </div>
-
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="turn-timer"
-                      className="block text-xs font-bold uppercase"
-                      style={{ color: 'var(--md-on-surface-variant)' }}
-                    >
-                      Turn Timer
-                    </label>
-                    <select
-                      id="turn-timer"
-                      value={turnSeconds}
-                      onChange={(e) => setTurnSeconds(Number.parseInt(e.target.value, 10))}
-                      className="mt-1.5 w-full rounded-xl px-3 py-2.5 text-sm font-semibold outline-none"
-                      style={{
-                        backgroundColor: 'var(--md-surface-container-highest)',
-                        color: 'var(--md-on-surface)',
-                        border: '2px solid var(--md-outline-variant)',
-                      }}
-                    >
-                      <option value={0}>No Timer</option>
-                      <option value={5}>5 seconds</option>
-                      <option value={10}>10 seconds</option>
-                      <option value={15}>15 seconds</option>
-                      <option value={20}>20 seconds</option>
-                      <option value={30}>30 seconds</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label
-                      htmlFor="game-duration"
-                      className="block text-xs font-bold uppercase"
-                      style={{ color: 'var(--md-on-surface-variant)' }}
-                    >
-                      Match Length
-                    </label>
-                    <select
-                      id="game-duration"
-                      value={durationPreset}
-                      onChange={(e) => setDurationPreset(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl px-3 py-2.5 text-sm font-semibold outline-none"
-                      style={{
-                        backgroundColor: 'var(--md-surface-container-highest)',
-                        color: 'var(--md-on-surface)',
-                        border: '2px solid var(--md-outline-variant)',
-                      }}
-                    >
-                      <option value="0">Unlimited</option>
-                      <option value="120">2 minutes</option>
-                      <option value="300">5 minutes</option>
-                      <option value="600">10 minutes</option>
-                      <option value="custom">Custom...</option>
-                    </select>
-                  </div>
-                </div>
-
-                {durationPreset === 'custom' && (
-                  <div>
-                    <label
-                      htmlFor="custom-duration"
-                      className="block text-xs font-bold uppercase"
-                      style={{ color: 'var(--md-on-surface-variant)' }}
-                    >
-                      Custom Duration (30–3600s)
-                    </label>
-                    <input
-                      id="custom-duration"
-                      type="number"
-                      min={30}
-                      max={3600}
-                      value={customSeconds}
-                      onChange={(e) => setCustomSeconds(e.target.value)}
-                      className="mt-1.5 w-full rounded-xl px-3 py-2.5 text-sm font-semibold outline-none"
-                      style={{
-                        backgroundColor: 'var(--md-surface-container-highest)',
-                        color: 'var(--md-on-surface)',
-                        border: '2px solid var(--md-outline-variant)',
-                      }}
-                    />
-                  </div>
-                )}
-
-                <div>
-                  <span
-                    className="block text-xs font-bold uppercase"
-                    style={{ color: 'var(--md-on-surface-variant)' }}
-                  >
-                    Mistake Rule
-                  </span>
-                  <div className="mt-1.5 grid grid-cols-2 gap-2.5">
-                    {(
-                      [
-                        { id: 'elimination', label: 'Elimination', desc: '1 mistake ends match' },
-                        { id: 'penalty', label: 'Penalty', desc: '-3 pts per mistake' },
-                      ] as const
-                    ).map((opt) => (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setMode(opt.id)}
-                        className="cursor-pointer rounded-xl p-2.5 text-left transition-all active:scale-95"
-                        style={{
-                          backgroundColor:
-                            mode === opt.id
-                              ? 'var(--md-primary-container)'
-                              : 'var(--md-surface-container-highest)',
-                          color:
-                            mode === opt.id
-                              ? 'var(--md-on-primary-container)'
-                              : 'var(--md-on-surface-variant)',
-                          border:
-                            mode === opt.id
-                              ? '2px solid var(--md-primary)'
-                              : '2px solid var(--md-outline-variant)',
-                        }}
-                      >
-                        <div className="text-xs font-bold uppercase">{opt.label}</div>
-                        <div className="mt-0.5 text-[11px] opacity-85">{opt.desc}</div>
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {createErr && (
-                  <p className="text-xs font-bold" style={{ color: 'var(--md-error)' }}>
-                    {createErr}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={!connected}
-                  className="wd-arcade-btn w-full cursor-pointer rounded-xl py-3.5 text-sm font-bold tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-50"
-                  style={{
-                    backgroundColor: 'var(--md-primary)',
-                    color: 'var(--md-on-primary)',
-                  }}
-                >
-                  Create Room
-                </button>
-              </form>
+                Best
+              </span>
+              <span className="text-xl leading-none" style={{ color: 'var(--wd-warn)' }}>
+                {pbScore}
+              </span>
             </div>
-          ) : (
-            /* Solo Endless Panel */
-            <div className="space-y-4">
+            <div
+              className="wd-arcade-panel flex items-center justify-center gap-2 px-3.5 py-2 sm:flex-col sm:gap-0 sm:px-4"
+              style={{
+                backgroundColor: 'var(--md-surface-container)',
+                border: '2px solid var(--md-outline-variant)',
+              }}
+            >
+              <span
+                className="text-xs tracking-wider uppercase"
+                style={{ color: 'var(--md-on-surface-variant)' }}
+              >
+                Chain
+              </span>
+              <span className="text-xl leading-none" style={{ color: 'var(--md-primary)' }}>
+                {pbChain}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {tab === 'multi' ? (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:items-stretch">
+            <div className="flex flex-col gap-4">
               <div
-                className="wd-arcade-panel p-4 sm:p-5"
+                className="wd-arcade-panel p-4"
                 style={{
                   backgroundColor: 'var(--md-surface-container)',
                   border: '2px solid var(--md-outline-variant)',
                 }}
               >
                 <label
-                  htmlFor="solo-player-name"
-                  className="block text-xs font-bold tracking-widest uppercase"
+                  htmlFor="player-name"
+                  className="block text-sm tracking-wider uppercase"
                   style={{ color: 'var(--md-on-surface-variant)' }}
                 >
-                  Display Name
+                  Name
                 </label>
                 <input
-                  id="solo-player-name"
+                  id="player-name"
                   type="text"
                   value={name}
-                  onChange={(e) => setName(e.target.value)}
+                  onChange={(e) => {
+                    setName(e.target.value);
+                    if (createErr) setCreateErr('');
+                    if (joinErr) setJoinErr('');
+                  }}
                   maxLength={16}
-                  placeholder="Enter player name..."
+                  placeholder="Your name"
                   autoComplete="off"
-                  className="mt-2 w-full rounded-xl px-4 py-3 text-base font-semibold outline-none transition-shadow focus:ring-2"
+                  className="mt-1.5 w-full rounded-lg px-3.5 py-2.5 text-lg outline-none focus:ring-2"
                   style={{
                     backgroundColor: 'var(--md-surface-container-highest)',
                     color: 'var(--md-on-surface)',
@@ -616,181 +327,415 @@ export function LobbyScreen({
               </div>
 
               <form
-                onSubmit={handleSolo}
-                className="wd-arcade-panel space-y-4 p-4 sm:p-5"
+                onSubmit={handleJoin}
+                className="wd-arcade-panel flex flex-1 flex-col justify-between p-4"
                 style={{
                   backgroundColor: 'var(--md-surface-container)',
-                  border: '2px solid var(--md-outline-variant)',
+                  border: initialRoomCode
+                    ? '2px solid var(--md-primary)'
+                    : '2px solid var(--md-outline-variant)',
                 }}
               >
-                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                  <div>
-                    <label
-                      htmlFor="solo-timer"
-                      className="block text-xs font-bold uppercase"
-                      style={{ color: 'var(--md-on-surface-variant)' }}
-                    >
-                      Turn Timer
-                    </label>
-                    <select
-                      id="solo-timer"
-                      value={soloTimer}
-                      onChange={(e) => setSoloTimer(Number.parseInt(e.target.value, 10))}
-                      className="mt-1.5 w-full rounded-xl px-3 py-2.5 text-sm font-semibold outline-none"
+                <div>
+                  <div className="flex items-center justify-between">
+                    <h2 className="text-lg tracking-wide uppercase">Join Room</h2>
+                    {initialRoomCode && (
+                      <span
+                        className="rounded-md px-2 py-0.5 text-xs uppercase"
+                        style={{
+                          backgroundColor: 'var(--md-primary-container)',
+                          color: 'var(--md-on-primary-container)',
+                        }}
+                      >
+                        Invite
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
+                    Enter a 5-letter room code.
+                  </p>
+                </div>
+
+                <div className="mt-4">
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
+                    <input
+                      type="text"
+                      value={joinCode}
+                      onChange={(e) => {
+                        setJoinCode(
+                          e.target.value
+                            .toUpperCase()
+                            .replace(/[^A-Z0-9]/g, '')
+                            .slice(0, 5),
+                        );
+                        if (joinErr) setJoinErr('');
+                      }}
+                      maxLength={5}
+                      placeholder="CODE"
+                      aria-label="Room code"
+                      autoComplete="off"
+                      className="w-full rounded-lg px-3.5 py-2.5 text-center text-xl tracking-[0.2em] uppercase outline-none sm:w-32"
                       style={{
                         backgroundColor: 'var(--md-surface-container-highest)',
-                        color: 'var(--md-on-surface)',
+                        color: 'var(--wd-warn)',
                         border: '2px solid var(--md-outline-variant)',
                       }}
+                    />
+                    <button
+                      type="submit"
+                      disabled={!connected}
+                      className="wd-arcade-btn flex-1 cursor-pointer px-4 py-2.5 text-base tracking-wide uppercase disabled:cursor-not-allowed disabled:opacity-45"
+                      style={{
+                        backgroundColor: 'var(--md-primary)',
+                        color: 'var(--md-on-primary)',
+                      }}
                     >
-                      <option value={0}>Relaxed (No Timer)</option>
-                      <option value={5}>5 seconds</option>
-                      <option value={10}>10 seconds</option>
-                      <option value={15}>15 seconds</option>
-                      <option value={20}>20 seconds</option>
-                      <option value={30}>30 seconds</option>
-                    </select>
+                      Join
+                    </button>
                   </div>
-
-                  <div>
-                    <span
-                      className="block text-xs font-bold uppercase"
-                      style={{ color: 'var(--md-on-surface-variant)' }}
-                    >
-                      Mistake Rule
-                    </span>
-                    <div className="mt-1.5 grid grid-cols-2 gap-2">
-                      {(
-                        [
-                          { id: 'elimination', label: 'Elimination', desc: '1 mistake ends run' },
-                          { id: 'penalty', label: 'Penalty', desc: '-3 pts per mistake' },
-                        ] as const
-                      ).map((opt) => (
-                        <button
-                          key={opt.id}
-                          type="button"
-                          onClick={() => setSoloMode(opt.id)}
-                          className="cursor-pointer rounded-xl p-2.5 text-left transition-all active:scale-95"
-                          style={{
-                            backgroundColor:
-                              soloMode === opt.id
-                                ? 'var(--md-primary-container)'
-                                : 'var(--md-surface-container-highest)',
-                            color:
-                              soloMode === opt.id
-                                ? 'var(--md-on-primary-container)'
-                                : 'var(--md-on-surface-variant)',
-                            border:
-                              soloMode === opt.id
-                                ? '2px solid var(--md-primary)'
-                                : '2px solid var(--md-outline-variant)',
-                          }}
-                        >
-                          <div className="text-xs font-bold uppercase">{opt.label}</div>
-                          <div className="mt-0.5 text-[11px] opacity-85">{opt.desc}</div>
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  {joinErr && (
+                    <p className="mt-2 text-sm" style={{ color: 'var(--md-error)' }}>
+                      {joinErr}
+                    </p>
+                  )}
                 </div>
-
-                <button
-                  type="submit"
-                  disabled={!connected}
-                  className="wd-arcade-btn w-full cursor-pointer rounded-xl py-3.5 text-sm font-bold tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-50"
-                  style={{
-                    backgroundColor: 'var(--wd-go)',
-                    color: 'var(--wd-on-go)',
-                  }}
-                >
-                  Start Solo Run
-                </button>
               </form>
             </div>
-          )}
+
+            <form
+              onSubmit={handleCreate}
+              className="wd-arcade-panel flex flex-col justify-between space-y-4 p-4"
+              style={{
+                backgroundColor: 'var(--md-surface-container)',
+                border: '2px solid var(--md-outline-variant)',
+              }}
+            >
+              <div className="flex items-center gap-2">
+                <Swords className="h-4 w-4" style={{ color: 'var(--md-primary)' }} />
+                <h2 className="text-lg tracking-wide uppercase">Create Room</h2>
+              </div>
+
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="turn-timer"
+                    className="block text-xs tracking-wider uppercase"
+                    style={{ color: 'var(--md-on-surface-variant)' }}
+                  >
+                    Turn Timer
+                  </label>
+                  <select
+                    id="turn-timer"
+                    value={turnSeconds}
+                    onChange={(e) => setTurnSeconds(Number.parseInt(e.target.value, 10))}
+                    className="mt-1 w-full rounded-lg px-3 py-2 text-base outline-none"
+                    style={{
+                      backgroundColor: 'var(--md-surface-container-highest)',
+                      color: 'var(--md-on-surface)',
+                      border: '2px solid var(--md-outline-variant)',
+                    }}
+                  >
+                    <option value={0}>Off</option>
+                    <option value={5}>5s</option>
+                    <option value={10}>10s</option>
+                    <option value={15}>15s</option>
+                    <option value={20}>20s</option>
+                    <option value={30}>30s</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="game-duration"
+                    className="block text-xs tracking-wider uppercase"
+                    style={{ color: 'var(--md-on-surface-variant)' }}
+                  >
+                    Match Length
+                  </label>
+                  <select
+                    id="game-duration"
+                    value={durationPreset}
+                    onChange={(e) => setDurationPreset(e.target.value)}
+                    className="mt-1 w-full rounded-lg px-3 py-2 text-base outline-none"
+                    style={{
+                      backgroundColor: 'var(--md-surface-container-highest)',
+                      color: 'var(--md-on-surface)',
+                      border: '2px solid var(--md-outline-variant)',
+                    }}
+                  >
+                    <option value="0">Unlimited</option>
+                    <option value="120">2 min</option>
+                    <option value="300">5 min</option>
+                    <option value="600">10 min</option>
+                    <option value="custom">Custom</option>
+                  </select>
+                </div>
+              </div>
+
+              {durationPreset === 'custom' && (
+                <div>
+                  <label
+                    htmlFor="custom-duration"
+                    className="block text-xs tracking-wider uppercase"
+                    style={{ color: 'var(--md-on-surface-variant)' }}
+                  >
+                    Seconds (30–3600)
+                  </label>
+                  <input
+                    id="custom-duration"
+                    type="number"
+                    min={30}
+                    max={3600}
+                    value={customSeconds}
+                    onChange={(e) => setCustomSeconds(e.target.value)}
+                    className="mt-1 w-full rounded-lg px-3 py-2 text-base outline-none"
+                    style={{
+                      backgroundColor: 'var(--md-surface-container-highest)',
+                      color: 'var(--md-on-surface)',
+                      border: '2px solid var(--md-outline-variant)',
+                    }}
+                  />
+                </div>
+              )}
+
+              <div>
+                <span
+                  className="block text-xs tracking-wider uppercase"
+                  style={{ color: 'var(--md-on-surface-variant)' }}
+                >
+                  Mistake Rule
+                </span>
+                <div className="mt-1.5 grid grid-cols-2 gap-2">
+                  {(
+                    [
+                      { id: 'elimination', label: 'Elimination', desc: '1 miss ends it' },
+                      { id: 'penalty', label: 'Penalty', desc: '−3 pts per miss' },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      onClick={() => setMode(opt.id)}
+                      className="cursor-pointer rounded-lg p-2.5 text-left transition-colors"
+                      style={{
+                        backgroundColor:
+                          mode === opt.id
+                            ? 'var(--md-primary-container)'
+                            : 'var(--md-surface-container-highest)',
+                        color:
+                          mode === opt.id
+                            ? 'var(--md-on-primary-container)'
+                            : 'var(--md-on-surface-variant)',
+                        border:
+                          mode === opt.id
+                            ? '2px solid var(--md-primary)'
+                            : '2px solid var(--md-outline-variant)',
+                      }}
+                    >
+                      <div className="text-base leading-none uppercase">{opt.label}</div>
+                      <div className="mt-1 text-xs opacity-85">{opt.desc}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {createErr && (
+                <p className="text-sm" style={{ color: 'var(--md-error)' }}>
+                  {createErr}
+                </p>
+              )}
+
+              <button
+                type="submit"
+                disabled={!connected}
+                className="wd-arcade-btn w-full cursor-pointer py-3 text-lg tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-45"
+                style={{
+                  backgroundColor: 'var(--md-primary)',
+                  color: 'var(--md-on-primary)',
+                }}
+              >
+                Create Room
+              </button>
+            </form>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div
+              className="wd-arcade-panel p-4"
+              style={{
+                backgroundColor: 'var(--md-surface-container)',
+                border: '2px solid var(--md-outline-variant)',
+              }}
+            >
+              <label
+                htmlFor="solo-player-name"
+                className="block text-sm tracking-wider uppercase"
+                style={{ color: 'var(--md-on-surface-variant)' }}
+              >
+                Name
+              </label>
+              <input
+                id="solo-player-name"
+                type="text"
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                maxLength={16}
+                placeholder="Your name"
+                autoComplete="off"
+                className="mt-1.5 w-full rounded-lg px-3.5 py-2.5 text-lg outline-none focus:ring-2"
+                style={{
+                  backgroundColor: 'var(--md-surface-container-highest)',
+                  color: 'var(--md-on-surface)',
+                  border: '2px solid var(--md-outline-variant)',
+                }}
+              />
+            </div>
+
+            <form
+              onSubmit={handleSolo}
+              className="wd-arcade-panel space-y-4 p-4"
+              style={{
+                backgroundColor: 'var(--md-surface-container)',
+                border: '2px solid var(--md-outline-variant)',
+              }}
+            >
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="solo-timer"
+                    className="block text-xs tracking-wider uppercase"
+                    style={{ color: 'var(--md-on-surface-variant)' }}
+                  >
+                    Turn Timer
+                  </label>
+                  <select
+                    id="solo-timer"
+                    value={soloTimer}
+                    onChange={(e) => setSoloTimer(Number.parseInt(e.target.value, 10))}
+                    className="mt-1 w-full rounded-lg px-3 py-2 text-base outline-none"
+                    style={{
+                      backgroundColor: 'var(--md-surface-container-highest)',
+                      color: 'var(--md-on-surface)',
+                      border: '2px solid var(--md-outline-variant)',
+                    }}
+                  >
+                    <option value={0}>Relaxed (Off)</option>
+                    <option value={5}>5s</option>
+                    <option value={10}>10s</option>
+                    <option value={15}>15s</option>
+                    <option value={20}>20s</option>
+                    <option value={30}>30s</option>
+                  </select>
+                </div>
+
+                <div>
+                  <span
+                    className="block text-xs tracking-wider uppercase"
+                    style={{ color: 'var(--md-on-surface-variant)' }}
+                  >
+                    Mistake Rule
+                  </span>
+                  <div className="mt-1.5 grid grid-cols-2 gap-2">
+                    {(
+                      [
+                        { id: 'elimination', label: 'Elimination', desc: '1 miss ends run' },
+                        { id: 'penalty', label: 'Penalty', desc: '−3 pts per miss' },
+                      ] as const
+                    ).map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setSoloMode(opt.id)}
+                        className="cursor-pointer rounded-lg p-2.5 text-left transition-colors"
+                        style={{
+                          backgroundColor:
+                            soloMode === opt.id
+                              ? 'var(--md-primary-container)'
+                              : 'var(--md-surface-container-highest)',
+                          color:
+                            soloMode === opt.id
+                              ? 'var(--md-on-primary-container)'
+                              : 'var(--md-on-surface-variant)',
+                          border:
+                            soloMode === opt.id
+                              ? '2px solid var(--md-primary)'
+                              : '2px solid var(--md-outline-variant)',
+                        }}
+                      >
+                        <div className="text-base leading-none uppercase">{opt.label}</div>
+                        <div className="mt-1 text-xs opacity-85">{opt.desc}</div>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={!connected}
+                className="wd-arcade-btn w-full cursor-pointer py-3 text-lg tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-45"
+                style={{
+                  backgroundColor: 'var(--wd-go)',
+                  color: 'var(--wd-on-go)',
+                }}
+              >
+                Start Solo
+              </button>
+            </form>
+          </div>
+        )}
+      </div>
+
+      {/* Right Rules Column */}
+      <section
+        className="wd-arcade-panel overflow-hidden lg:col-span-5 xl:col-span-4"
+        style={{
+          backgroundColor: 'var(--md-surface-container-low)',
+          color: 'var(--md-on-surface-variant)',
+          border: '2px solid var(--md-outline-variant)',
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setRulesOpen((open) => !open)}
+          aria-expanded={rulesOpen}
+          className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left lg:hidden"
+        >
+          <div className="flex items-center gap-2.5">
+            <BookOpen className="h-4 w-4" style={{ color: 'var(--md-primary)' }} />
+            <span className="text-lg uppercase" style={{ color: 'var(--md-on-surface)' }}>
+              Rules
+            </span>
+          </div>
+          <ChevronDown
+            className={`h-5 w-5 shrink-0 transition-transform duration-200 ${rulesOpen ? 'rotate-180' : ''}`}
+          />
+        </button>
+
+        <div className={`wd-collapse lg:hidden ${rulesOpen ? 'open' : ''}`}>
+          <div>
+            <div
+              className="px-4 pb-4 pt-3"
+              style={{ borderTop: '1px solid var(--md-outline-variant)' }}
+            >
+              {rulesBody}
+            </div>
+          </div>
         </div>
 
-        {/* Right Side Panel: Always visible on Desktop (lg:), smooth collapsible dropdown on Mobile/Tablet */}
-        <section
-          className="wd-arcade-panel overflow-hidden lg:col-span-5 xl:col-span-4"
-          style={{
-            backgroundColor: 'var(--md-surface-container-low)',
-            color: 'var(--md-on-surface-variant)',
-            border: '2px solid var(--md-outline-variant)',
-          }}
-        >
-          {/* Mobile Accordion Header */}
-          <button
-            type="button"
-            onClick={() => setRulesOpen((open) => !open)}
-            aria-expanded={rulesOpen}
-            className="flex w-full cursor-pointer items-center justify-between gap-3 p-4 text-left lg:hidden"
-          >
-            <div className="flex min-w-0 items-center gap-3">
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                style={{
-                  backgroundColor: 'var(--md-secondary-container)',
-                  color: 'var(--md-on-secondary-container)',
-                }}
-              >
-                <BookOpen className="h-4 w-4" />
-              </div>
-              <div className="min-w-0">
-                <div
-                  className="text-sm font-bold uppercase"
-                  style={{ color: 'var(--md-on-surface)' }}
-                >
-                  How to Play &amp; Rules
-                </div>
-                <div className="truncate text-xs">
-                  Word chain, scoring formula &amp; match modes
-                </div>
-              </div>
-            </div>
-            <ChevronDown
-              className={`h-5 w-5 shrink-0 transition-transform duration-200 ${rulesOpen ? 'rotate-180' : ''}`}
-            />
-          </button>
-
-          {/* Mobile Collapsible Body */}
-          <div className={`wd-collapse lg:hidden ${rulesOpen ? 'open' : ''}`}>
-            <div>
-              <div
-                className="px-4 pb-5 pt-3"
-                style={{ borderTop: '1px solid var(--md-outline-variant)' }}
-              >
-                {rulesBody}
-              </div>
-            </div>
+        <div className="hidden p-4 lg:block">
+          <div className="mb-3 flex items-center gap-2">
+            <BookOpen className="h-4 w-4" style={{ color: 'var(--md-primary)' }} />
+            <h2
+              className="text-lg tracking-wide uppercase"
+              style={{ color: 'var(--md-on-surface)' }}
+            >
+              Rules
+            </h2>
           </div>
-
-          {/* Desktop Always-Visible Arcade Guide */}
-          <div className="hidden p-5 lg:block">
-            <div className="mb-4 flex items-center gap-2.5">
-              <div
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl"
-                style={{
-                  backgroundColor: 'var(--md-secondary-container)',
-                  color: 'var(--md-on-secondary-container)',
-                }}
-              >
-                <BookOpen className="h-4 w-4" />
-              </div>
-              <div>
-                <h3
-                  className="text-sm font-bold tracking-wider uppercase"
-                  style={{ color: 'var(--md-on-surface)' }}
-                >
-                  How to Play &amp; Rules
-                </h3>
-                <p className="text-xs">Quick arcade manual</p>
-              </div>
-            </div>
-            {rulesBody}
-          </div>
-        </section>
-      </div>
+          {rulesBody}
+        </div>
+      </section>
     </div>
   );
 }

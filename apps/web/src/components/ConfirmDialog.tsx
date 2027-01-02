@@ -43,32 +43,29 @@ export function ConfirmDialog({
       onKeyDown={(e) => {
         if (e.key === 'Escape') onCancel();
       }}
-      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-black/65 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-black/65 p-4"
     >
       <div
-        className="wd-arcade-panel animate-fade-up w-full max-w-sm p-6"
+        className="wd-arcade-panel animate-fade-up w-full max-w-sm p-5"
         style={{
           backgroundColor: 'var(--md-surface-container-high)',
           color: 'var(--md-on-surface)',
           border: '2px solid var(--md-outline-variant)',
         }}
       >
-        <h2 className="text-xl font-bold tracking-wide uppercase">{title}</h2>
-        <p
-          className="mt-3 text-sm leading-relaxed"
-          style={{ color: 'var(--md-on-surface-variant)' }}
-        >
+        <h2 className="text-xl tracking-wide uppercase">{title}</h2>
+        <p className="mt-2 text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
           {description}
         </p>
-        <div className="mt-6 flex justify-end gap-2.5">
+        <div className="mt-5 flex justify-end gap-2.5">
           <button
             type="button"
             onClick={onCancel}
-            className="wd-arcade-btn cursor-pointer rounded-xl px-4 py-2 text-sm font-bold"
+            className="wd-arcade-btn cursor-pointer px-4 py-2 text-sm uppercase"
             style={{
               backgroundColor: 'var(--md-surface-container-highest)',
               color: 'var(--md-on-surface)',
-              border: '1px solid var(--md-outline-variant)',
+              border: '2px solid var(--md-outline-variant)',
             }}
           >
             {cancelLabel}
@@ -76,7 +73,7 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="wd-arcade-btn cursor-pointer rounded-xl px-5 py-2 text-sm font-bold"
+            className="wd-arcade-btn cursor-pointer px-5 py-2 text-sm uppercase"
             style={{
               backgroundColor: destructive ? 'var(--md-error-container)' : 'var(--md-primary)',
               color: destructive ? 'var(--md-on-error-container)' : 'var(--md-on-primary)',
