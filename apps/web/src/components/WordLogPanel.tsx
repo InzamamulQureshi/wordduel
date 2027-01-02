@@ -7,7 +7,7 @@ interface WordLogPanelProps {
   tallOnDesktop?: boolean;
 }
 
-export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogPanelProps) {
+export function WordLogPanel({ title, entries }: WordLogPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
@@ -21,41 +21,22 @@ export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogP
 
   return (
     <section
-      className="wd-arcade-panel p-4"
-      style={{
-        backgroundColor: 'var(--md-surface-container)',
-        border: '2px solid var(--md-outline-variant)',
-      }}
+      className="w-full pt-4 text-center"
+      style={{ borderTop: '2px solid var(--md-outline-variant)' }}
     >
-      <div className="mb-3 flex items-center justify-between">
-        <span
-          className="text-sm tracking-wider uppercase"
-          style={{ color: 'var(--md-on-surface-variant)' }}
-        >
-          {title}
-        </span>
-        <span
-          className="rounded-md px-2 py-0.5 text-sm"
-          style={{
-            backgroundColor: 'var(--md-surface-container-highest)',
-            color: 'var(--wd-warn)',
-            border: '1px solid var(--md-outline-variant)',
-          }}
-        >
-          {entries.length}
-        </span>
+      <div
+        className="mb-2.5 text-xs tracking-[0.22em] uppercase"
+        style={{ color: 'var(--md-on-surface-variant)' }}
+      >
+        {title} ({entries.length})
       </div>
 
       <div
         ref={scrollRef}
-        className={`flex flex-wrap gap-2 overflow-y-auto pr-1 ${
-          tallOnDesktop ? 'max-h-44 lg:max-h-[calc(100vh-300px)] lg:min-h-[200px]' : 'max-h-40'
-        }`}
+        className="flex max-h-36 flex-wrap items-center justify-center gap-x-5 gap-y-1.5 overflow-y-auto"
       >
         {entries.length === 0 ? (
-          <p className="text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
-            No words yet.
-          </p>
+          <span className="text-sm uppercase opacity-60">No words yet</span>
         ) : (
           entries.map((entry, idx) => {
             const isP1 = entry.playerIndex === 0;
@@ -65,21 +46,17 @@ export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogP
                 key={`${entry.word}-${idx}`}
                 type="button"
                 onClick={() => setSelectedIdx(selected ? null : idx)}
-                className="animate-chip-pop inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-2.5 py-1 text-base transition-transform active:scale-95"
+                className="animate-chip-pop cursor-pointer text-base uppercase tracking-wider transition-opacity hover:opacity-100"
                 style={{
-                  backgroundColor: isP1
-                    ? 'var(--md-primary-container)'
-                    : 'var(--md-tertiary-container)',
-                  color: isP1
-                    ? 'var(--md-on-primary-container)'
-                    : 'var(--md-on-tertiary-container)',
-                  border: selected
-                    ? `2px solid ${isP1 ? 'var(--md-primary)' : 'var(--md-tertiary)'}`
-                    : '1px solid transparent',
+                  color: isP1 ? 'var(--md-primary)' : 'var(--md-tertiary)',
+                  textDecoration: selected ? 'underline' : 'none',
+                  textUnderlineOffset: '4px',
                 }}
               >
-                <span>{entry.word}</span>
-                <span className="text-sm opacity-80">+{entry.pts}</span>
+                {entry.word}
+                <span className="ml-1 text-sm opacity-75" style={{ color: 'var(--md-on-surface)' }}>
+                  +{entry.pts}
+                </span>
               </button>
             );
           })
@@ -88,18 +65,17 @@ export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogP
 
       {selectedEntry && (
         <div
-          className="animate-fade-up mt-3 rounded-lg p-3 text-sm"
+          className="animate-fade-up mx-auto mt-3 max-w-md pt-2 text-sm"
           style={{
-            backgroundColor: 'var(--md-surface-container-highest)',
-            border: '1px solid var(--md-outline-variant)',
+            borderTop: '1px solid var(--md-outline-variant)',
+            color: 'var(--md-on-surface-variant)',
           }}
         >
-          <div className="uppercase" style={{ color: 'var(--md-primary)' }}>
-            {selectedEntry.word} • {selectedEntry.playedBy} (+{selectedEntry.pts})
-          </div>
-          <p className="mt-1" style={{ color: 'var(--md-on-surface-variant)' }}>
-            {selectedEntry.definition || 'No definition found.'}
-          </p>
+          <span className="uppercase" style={{ color: 'var(--wd-hi)' }}>
+            {selectedEntry.word} ({selectedEntry.playedBy} +{selectedEntry.pts})
+          </span>
+          <span className="mx-2">—</span>
+          <span>{selectedEntry.definition || 'No definition found.'}</span>
         </div>
       )}
     </section>

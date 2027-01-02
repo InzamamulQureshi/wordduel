@@ -1,4 +1,4 @@
-import { Clock, Flag, Send } from 'lucide-react';
+import { Flag, Send } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { ConfirmDialog } from '../components/ConfirmDialog';
 import { WordLogPanel } from '../components/WordLogPanel';
@@ -57,9 +57,7 @@ export function GameScreen({
 
   useEffect(() => {
     void state.round;
-    if (isMyTurn) {
-      inputRef.current?.focus();
-    }
+    if (isMyTurn) inputRef.current?.focus();
   }, [isMyTurn, state.round]);
 
   useEffect(() => {
@@ -160,453 +158,213 @@ export function GameScreen({
   };
 
   return (
-    <div className="animate-fade-up grid w-full grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
-      <div className="relative space-y-3.5 lg:col-span-7 xl:col-span-8">
-        {!state.isSolo && state.gameEndsAt && (
-          <div
-            className="wd-arcade-panel px-4 py-2.5"
-            style={{
-              backgroundColor: 'var(--md-surface-container)',
-              border: '2px solid var(--md-outline-variant)',
-            }}
-          >
-            <div className="mb-1.5 flex items-center justify-between text-sm uppercase tracking-wider">
-              <span
-                className="inline-flex items-center gap-1.5"
-                style={{ color: 'var(--md-on-surface-variant)' }}
-              >
-                <Clock className="h-3.5 w-3.5" style={{ color: 'var(--wd-warn)' }} />
-                Match Time
-              </span>
-              <span style={{ color: 'var(--wd-warn)' }}>
-                {gameMins}:{gameSecs.toString().padStart(2, '0')}
-              </span>
-            </div>
-            <div
-              className="wd-arcade-bar h-2.5 w-full overflow-hidden rounded-md"
-              style={{ backgroundColor: 'var(--md-surface-container-highest)' }}
+    <div className="animate-fade-up mx-auto w-full max-w-xl space-y-6 text-center">
+      {/* Turn Timer + Optional Match Clock directly on open floor */}
+      {(state.turnSeconds > 0 || (!state.isSolo && state.gameEndsAt)) && (
+        <div className="space-y-2">
+          <div className="flex items-center justify-between text-sm tracking-widest uppercase">
+            <span
+              className={isMyTurn && !state.isSolo ? 'animate-arc-blink' : ''}
+              style={{ color: isMyTurn ? 'var(--wd-hi)' : 'var(--md-on-surface-variant)' }}
             >
-              <div
-                className="h-full transition-all duration-100"
-                style={{ width: `${gamePct}%`, backgroundColor: 'var(--wd-warn)' }}
-              />
+              {state.isSolo
+                ? `WORD #${state.round}`
+                : isMyTurn
+                  ? '▶ YOUR TURN'
+                  : `WAITING: ${activePlayer?.name ?? 'OPPONENT'}`}
+            </span>
+
+            <div className="flex items-center gap-4">
+              {!state.isSolo && state.gameEndsAt && (
+                <span style={{ color: 'var(--md-on-surface-variant)' }}>
+                  CLOCK {gameMins}:{gameSecs.toString().padStart(2, '0')}
+                </span>
+              )}
+              {state.turnSeconds > 0 && (
+                <span
+                  className={isLowTurn ? 'animate-pulse-soft' : ''}
+                  style={{ color: timerColor }}
+                >
+                  TIME {String(turnRemainingSec).padStart(2, '0')}
+                </span>
+              )}
             </div>
           </div>
-        )}
 
-        {state.turnSeconds > 0 && (
-          <div
-            className="wd-arcade-panel px-4 py-3"
-            style={{
-              backgroundColor: 'var(--md-surface-container)',
-              border: isLowTurn
-                ? '2px solid var(--wd-danger)'
-                : '2px solid var(--md-outline-variant)',
-            }}
-          >
-            <div className="mb-1.5 flex items-baseline justify-between">
-              <span
-                className="text-sm tracking-wider uppercase"
-                style={{ color: isLowTurn ? 'var(--wd-danger)' : 'var(--md-on-surface-variant)' }}
-              >
-                Turn Timer
-              </span>
-              <span
-                className={`text-2xl leading-none ${isLowTurn ? 'animate-pulse-soft' : ''}`}
-                style={{ color: timerColor }}
-              >
-                {turnRemainingSec}s
-              </span>
-            </div>
+          {state.turnSeconds > 0 && (
             <div
-              className="wd-arcade-bar h-3.5 w-full overflow-hidden rounded-md"
-              style={{ backgroundColor: 'var(--md-surface-container-highest)' }}
+              className="wd-arc-bar h-4 w-full overflow-hidden"
+              style={{
+                backgroundColor: 'var(--md-surface-container-lowest)',
+                border: '2px solid var(--md-outline-variant)',
+              }}
             >
               <div
                 className="h-full transition-all duration-100"
                 style={{ width: `${turnPct}%`, backgroundColor: timerColor }}
               />
             </div>
-          </div>
-        )}
+          )}
 
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 sm:gap-3">
-          {state.isSolo ? (
-            <>
+          {!state.isSolo && state.gameEndsAt && (
+            <div
+              className="h-1.5 w-full overflow-hidden"
+              style={{ backgroundColor: 'var(--md-surface-container-lowest)' }}
+            >
               <div
-                className="wd-arcade-panel wd-card-surface min-w-0 overflow-hidden p-3 text-center"
-                style={{
-                  backgroundColor: 'var(--md-primary-container)',
-                  color: 'var(--md-on-primary-container)',
-                  border: '2px solid var(--md-primary)',
-                }}
-              >
-                <div className="truncate text-sm uppercase tracking-wider">
-                  {state.players[0]?.name ?? 'Player'}
-                </div>
-                <div
-                  key={`solo-score-${state.players[0]?.score ?? 0}`}
-                  className="animate-score-pop mt-0.5 text-4xl leading-none"
-                >
-                  {state.players[0]?.score ?? 0}
-                </div>
-              </div>
-              <div className="px-2 text-center">
-                <div
-                  key={`solo-rnd-${state.round}`}
-                  className="animate-score-pop text-2xl leading-none"
-                  style={{ color: 'var(--wd-warn)' }}
-                >
-                  {state.round}
-                </div>
-                <div
-                  className="text-xs tracking-wider uppercase"
-                  style={{ color: 'var(--md-on-surface-variant)' }}
-                >
-                  Chain
-                </div>
-              </div>
-              <div
-                className="wd-arcade-panel min-w-0 overflow-hidden p-3 text-center"
-                style={{
-                  backgroundColor: 'var(--md-surface-container)',
-                  color: 'var(--md-on-surface)',
-                  border: '2px solid var(--md-outline-variant)',
-                }}
-              >
-                <div
-                  className="text-sm uppercase tracking-wider"
-                  style={{ color: 'var(--md-on-surface-variant)' }}
-                >
-                  Best
-                </div>
-                <div className="mt-0.5 text-4xl leading-none">{state.pbScore}</div>
-              </div>
-            </>
-          ) : (
-            <>
-              {state.players.slice(0, 2).map((player, idx) => {
-                const isActive = state.currentPlayer === player.id;
-                const isMe = player.id === state.myPlayerId;
-                const activeBg =
-                  idx === 0 ? 'var(--md-primary-container)' : 'var(--md-tertiary-container)';
-                const activeText =
-                  idx === 0 ? 'var(--md-on-primary-container)' : 'var(--md-on-tertiary-container)';
-                const activeBorder = idx === 0 ? 'var(--md-primary)' : 'var(--md-tertiary)';
-
-                return (
-                  <div key={player.id} className="contents">
-                    {idx === 1 && (
-                      <div className="px-2 text-center">
-                        <div
-                          key={`rnd-${state.round}`}
-                          className="animate-score-pop text-2xl leading-none"
-                          style={{ color: 'var(--wd-warn)' }}
-                        >
-                          {state.round}
-                        </div>
-                        <div
-                          className="text-xs tracking-wider uppercase"
-                          style={{ color: 'var(--md-on-surface-variant)' }}
-                        >
-                          Rnd
-                        </div>
-                      </div>
-                    )}
-                    <div
-                      className="wd-arcade-panel wd-card-surface min-w-0 overflow-hidden p-3 text-center"
-                      style={{
-                        backgroundColor: isActive ? activeBg : 'var(--md-surface-container)',
-                        color: isActive ? activeText : 'var(--md-on-surface)',
-                        border: isActive
-                          ? `2px solid ${activeBorder}`
-                          : '2px solid var(--md-outline-variant)',
-                      }}
-                    >
-                      <div className="truncate text-sm uppercase tracking-wider">
-                        {player.name}
-                        {isMe ? ' (You)' : ''}
-                      </div>
-                      <div
-                        key={`score-${player.id}-${player.score}`}
-                        className="animate-score-pop mt-0.5 text-4xl leading-none"
-                      >
-                        {player.score}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </>
+                className="h-full transition-all duration-100"
+                style={{ width: `${gamePct}%`, backgroundColor: 'var(--wd-warn)' }}
+              />
+            </div>
           )}
         </div>
+      )}
 
-        {state.opponentConnectionNotice && (
+      {state.opponentConnectionNotice && (
+        <div className="text-sm uppercase" style={{ color: 'var(--wd-hi)' }}>
+          {state.opponentConnectionNotice}
+        </div>
+      )}
+
+      {/* Open Stage: Giant Last Word + Floating Score Burst */}
+      <div className={`relative py-3 ${acceptFlash ? 'animate-accept-flash' : ''}`}>
+        {scoreBurst && (
           <div
-            className="wd-arcade-panel animate-fade-up px-4 py-2 text-center text-sm uppercase"
+            key={scoreBurst.id}
+            className="animate-float-burst pointer-events-none absolute -top-3 left-1/2 z-20 whitespace-nowrap text-xl tracking-wider uppercase"
             style={{
-              backgroundColor: 'var(--md-tertiary-container)',
-              color: 'var(--md-on-tertiary-container)',
-              border: '2px solid var(--md-tertiary)',
+              color: 'var(--wd-go)',
+              textShadow: '0 2px 0 #000',
             }}
           >
-            {state.opponentConnectionNotice}
+            {scoreBurst.label}
           </div>
         )}
 
-        <div
-          className={`wd-arcade-panel wd-card-surface relative p-4 ${acceptFlash ? 'animate-accept-flash' : ''}`}
-          style={{
-            backgroundColor: 'var(--md-surface-container-low)',
-            border: acceptFlash ? '2px solid var(--wd-go)' : '2px solid var(--md-outline-variant)',
-          }}
-        >
-          {scoreBurst && (
+        {state.lastWord ? (
+          <>
             <div
-              key={scoreBurst.id}
-              className="animate-float-burst pointer-events-none absolute top-2 left-1/2 z-20 rounded-md px-3 py-0.5 text-sm whitespace-nowrap uppercase"
-              style={{
-                backgroundColor: 'var(--wd-go)',
-                color: 'var(--wd-on-go)',
-                border: '2px solid #052e16',
-              }}
-            >
-              {scoreBurst.label}
-            </div>
-          )}
-
-          {state.lastWord ? (
-            <div className="flex items-center justify-between gap-4">
-              <div className="min-w-0 flex-1">
-                <div
-                  className="text-xs tracking-wider uppercase"
-                  style={{ color: 'var(--md-on-surface-variant)' }}
-                >
-                  Last Word
-                </div>
-                <div
-                  key={`last-${state.lastWord}`}
-                  className="animate-fade-up text-3xl leading-tight tracking-wider uppercase [overflow-wrap:anywhere] sm:text-4xl"
-                >
-                  <span>{lastWordPrefix}</span>
-                  <span style={{ color: 'var(--wd-warn)' }}>{lastWordEnd}</span>
-                </div>
-                {state.lastDefinition && (
-                  <p
-                    className="mt-1 line-clamp-2 text-sm"
-                    style={{ color: 'var(--md-on-surface-variant)' }}
-                  >
-                    {state.lastDefinition}
-                  </p>
-                )}
-              </div>
-              <div
-                key={`start-${state.expectedStart}-${state.round}`}
-                className="animate-letter-bounce flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-lg sm:h-[72px] sm:w-[72px]"
-                style={{
-                  backgroundColor: 'var(--md-primary-container)',
-                  color: 'var(--md-on-primary-container)',
-                  border: '2px solid var(--md-primary)',
-                }}
-              >
-                <span className="text-xs uppercase opacity-80">Start</span>
-                <span className="text-3xl leading-none uppercase">{state.expectedStart}</span>
-              </div>
-            </div>
-          ) : (
-            <div
-              className="py-2 text-center text-base uppercase tracking-wide"
+              className="text-xs tracking-[0.28em] uppercase"
               style={{ color: 'var(--md-on-surface-variant)' }}
             >
-              Enter any English word to start.
+              Last Word • {state.mode}
             </div>
-          )}
-        </div>
-
-        <form
-          onSubmit={handleSubmit}
-          className={`wd-arcade-panel wd-card-surface space-y-3 p-4 ${
-            acceptFlash ? 'animate-accept-flash' : ''
-          }`}
-          style={{
-            backgroundColor: 'var(--md-surface-container)',
-            border: isMyTurn
-              ? '2px solid var(--md-primary)'
-              : '2px solid var(--md-outline-variant)',
-          }}
-        >
-          {isMyTurn && !state.isSolo && (
             <div
-              className="rounded-lg py-1.5 text-center text-base tracking-[0.18em] uppercase"
-              style={{
-                backgroundColor: 'color-mix(in srgb, var(--wd-warn) 16%, transparent)',
-                color: 'var(--wd-warn)',
-                border: '2px solid color-mix(in srgb, var(--wd-warn) 55%, transparent)',
-              }}
+              key={`last-${state.lastWord}`}
+              className="animate-fade-up mt-1 text-5xl leading-none tracking-[0.12em] uppercase [overflow-wrap:anywhere] sm:text-7xl"
+              style={{ textShadow: '0 4px 0 var(--wd-shadow)' }}
             >
-              Your Turn
-            </div>
-          )}
-
-          <div className="flex items-center justify-between gap-2">
-            <span
-              className="rounded-md px-2.5 py-0.5 text-sm tracking-wide uppercase"
-              style={{
-                backgroundColor: isMyTurn
-                  ? 'var(--md-primary)'
-                  : 'var(--md-surface-container-highest)',
-                color: isMyTurn ? 'var(--md-on-primary)' : 'var(--md-on-surface-variant)',
-              }}
-            >
-              {state.isSolo
-                ? `Word #${state.round}`
-                : isMyTurn
-                  ? 'Your Move'
-                  : `Waiting for ${activePlayer?.name ?? 'opponent'}...`}
-            </span>
-
-            <span
-              className="rounded-md px-2.5 py-0.5 text-xs tracking-wider uppercase"
-              style={{
-                backgroundColor:
-                  state.mode === 'elimination'
-                    ? 'var(--md-error-container)'
-                    : 'var(--md-secondary-container)',
-                color:
-                  state.mode === 'elimination'
-                    ? 'var(--md-on-error-container)'
-                    : 'var(--md-on-secondary-container)',
-              }}
-            >
-              {state.mode}
-            </span>
-          </div>
-
-          {state.penaltyFlash && (
-            <div
-              className="animate-fade-up rounded-lg px-3 py-1.5 text-center text-sm uppercase"
-              style={{
-                backgroundColor: 'var(--md-error-container)',
-                color: 'var(--md-on-error-container)',
-                border: '1px solid var(--wd-danger)',
-              }}
-            >
-              {state.penaltyFlash}
-            </div>
-          )}
-
-          <div className={`flex gap-2.5 ${shaking ? 'animate-shake' : ''}`}>
-            <input
-              ref={inputRef}
-              type="text"
-              value={word}
-              onChange={(e) => setWord(e.target.value)}
-              disabled={!isMyTurn}
-              maxLength={30}
-              placeholder={
-                state.expectedStart
-                  ? `Starts with "${state.expectedStart.toUpperCase()}"`
-                  : 'Type a word'
-              }
-              autoComplete="off"
-              autoCorrect="off"
-              autoCapitalize="off"
-              className="min-w-0 flex-1 rounded-lg px-3.5 py-2.5 text-xl tracking-wide outline-none focus:ring-2 disabled:opacity-50"
-              style={{
-                backgroundColor: 'var(--md-surface-container-highest)',
-                color: 'var(--md-on-surface)',
-                border: '2px solid var(--md-outline-variant)',
-              }}
-            />
-            <button
-              type="submit"
-              disabled={!isMyTurn}
-              aria-label="Submit word"
-              className="wd-arcade-btn inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 px-5 py-2.5 text-lg tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-45"
-              style={{
-                backgroundColor: isMyTurn ? 'var(--wd-go)' : 'var(--md-primary)',
-                color: isMyTurn ? 'var(--wd-on-go)' : 'var(--md-on-primary)',
-              }}
-            >
-              <span>Go</span>
-              <Send className="h-4 w-4" />
-            </button>
-          </div>
-
-          {state.wordError && (
-            <p className="animate-fade-up text-sm" style={{ color: 'var(--md-error)' }}>
-              {state.wordError}
-            </p>
-          )}
-        </form>
-
-        <div className="flex flex-wrap justify-center gap-3 pt-1">
-          {!state.isSolo && (
-            <button
-              type="button"
-              onClick={onRequestEndGame}
-              className="wd-arcade-btn cursor-pointer px-4 py-2 text-sm tracking-wide uppercase"
-              style={{
-                backgroundColor: 'var(--md-secondary-container)',
-                color: 'var(--md-on-secondary-container)',
-                border: '2px solid var(--md-outline-variant)',
-              }}
-            >
-              Request End
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={() => setConfirmGiveUp(true)}
-            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-1.5 px-4 py-2 text-sm tracking-wide uppercase"
-            style={{
-              backgroundColor: 'var(--md-error-container)',
-              color: 'var(--md-on-error-container)',
-            }}
-          >
-            <Flag className="h-3.5 w-3.5" />
-            {state.isSolo ? 'End Run' : 'Give Up'}
-          </button>
-        </div>
-      </div>
-
-      <div className="space-y-4 lg:col-span-5 xl:col-span-4">
-        <WordLogPanel title="Words Played" entries={state.wordLog} tallOnDesktop />
-
-        <div
-          className="wd-arcade-panel hidden p-4 lg:block"
-          style={{
-            backgroundColor: 'var(--md-surface-container-low)',
-            border: '2px solid var(--md-outline-variant)',
-          }}
-        >
-          <div
-            className="mb-2 text-sm tracking-wider uppercase"
-            style={{ color: 'var(--md-on-surface-variant)' }}
-          >
-            Scoring
-          </div>
-          <div className="grid grid-cols-2 gap-2 text-sm">
-            {[
-              { len: '2–4', pts: '1 pt' },
-              { len: '5', pts: '3 pts' },
-              { len: '6', pts: '4 pts' },
-              { len: '7+', pts: '(L−3)+3' },
-            ].map((t) => (
-              <div
-                key={t.len}
-                className="flex items-center justify-between rounded-lg px-2.5 py-1.5"
+              <span>{lastWordPrefix}</span>
+              <span
+                key={`end-${state.round}`}
+                className="animate-letter-bounce inline-block"
                 style={{
-                  backgroundColor: 'var(--md-surface-container-highest)',
-                  border: '1px solid var(--md-outline-variant)',
+                  color: 'var(--wd-hi)',
+                  textDecoration: 'underline',
+                  textUnderlineOffset: '6px',
                 }}
               >
-                <span>{t.len}L</span>
-                <span style={{ color: 'var(--wd-go)' }}>{t.pts}</span>
-              </div>
-            ))}
+                {lastWordEnd}
+              </span>
+            </div>
+            {state.lastDefinition && (
+              <p
+                className="mx-auto mt-3 line-clamp-2 max-w-md text-sm"
+                style={{ color: 'var(--md-on-surface-variant)' }}
+              >
+                {state.lastDefinition}
+              </p>
+            )}
+          </>
+        ) : (
+          <div className="space-y-1 py-4">
+            <div
+              className="text-xs tracking-[0.28em] uppercase"
+              style={{ color: 'var(--md-on-surface-variant)' }}
+            >
+              {state.mode}
+            </div>
+            <div className="text-2xl tracking-wider uppercase sm:text-3xl">
+              Enter any English word
+            </div>
           </div>
+        )}
+      </div>
+
+      {state.penaltyFlash && (
+        <div
+          className="animate-fade-up text-base uppercase tracking-wider"
+          style={{ color: 'var(--wd-danger)' }}
+        >
+          {state.penaltyFlash}
         </div>
+      )}
+
+      {/* Word Input + Chunky Emerald GO Button */}
+      <form
+        onSubmit={handleSubmit}
+        className={`flex items-stretch gap-3 ${shaking ? 'animate-shake' : ''}`}
+      >
+        <input
+          ref={inputRef}
+          type="text"
+          value={word}
+          onChange={(e) => setWord(e.target.value)}
+          disabled={!isMyTurn}
+          maxLength={30}
+          placeholder={
+            state.expectedStart ? `STARTS WITH ${state.expectedStart.toUpperCase()}...` : 'TYPE...'
+          }
+          autoComplete="off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          className="wd-arc-input min-w-0 flex-1 px-2 py-2.5 text-center text-2xl tracking-[0.14em] uppercase disabled:opacity-45 sm:text-3xl"
+        />
+        <button
+          type="submit"
+          disabled={!isMyTurn}
+          aria-label="Submit word"
+          className="wd-arc-btn inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 px-6 py-3 text-xl tracking-widest uppercase disabled:cursor-not-allowed disabled:opacity-45"
+          style={{
+            backgroundColor: isMyTurn ? 'var(--wd-go)' : 'var(--md-surface-container-highest)',
+            color: isMyTurn ? 'var(--wd-on-go)' : 'var(--md-on-surface-variant)',
+          }}
+        >
+          <span>Go</span>
+          <Send className="h-4 w-4" />
+        </button>
+      </form>
+
+      {state.wordError && (
+        <p className="animate-fade-up text-base uppercase" style={{ color: 'var(--wd-danger)' }}>
+          {state.wordError}
+        </p>
+      )}
+
+      {/* Unboxed inline Word Log */}
+      <WordLogPanel title="Words Played" entries={state.wordLog} />
+
+      {/* Match Actions */}
+      <div className="flex flex-wrap justify-center gap-6 text-sm tracking-widest uppercase">
+        {!state.isSolo && (
+          <button
+            type="button"
+            onClick={onRequestEndGame}
+            className="cursor-pointer opacity-80 hover:opacity-100 hover:underline"
+            style={{ color: 'var(--wd-hi)' }}
+          >
+            Request End
+          </button>
+        )}
+        <button
+          type="button"
+          onClick={() => setConfirmGiveUp(true)}
+          className="inline-flex cursor-pointer items-center gap-1.5 opacity-85 hover:opacity-100 hover:underline"
+          style={{ color: 'var(--wd-danger)' }}
+        >
+          <Flag className="h-3.5 w-3.5" />
+          {state.isSolo ? 'End Run' : 'Give Up'}
+        </button>
       </div>
 
       <ConfirmDialog

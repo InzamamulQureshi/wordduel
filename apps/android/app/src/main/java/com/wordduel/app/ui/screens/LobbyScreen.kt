@@ -1,58 +1,36 @@
 package com.wordduel.app.ui.screens
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.IntrinsicSize
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Bolt
-import androidx.compose.material.icons.rounded.EmojiEvents
-import androidx.compose.material.icons.rounded.Group
-import androidx.compose.material.icons.rounded.Person
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
-import androidx.compose.material3.Icon
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,20 +42,36 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.wordduel.app.data.GameMode
-import com.wordduel.app.ui.components.AnimatedCounterText
-import com.wordduel.app.ui.components.RulesDropdown
 import com.wordduel.app.ui.components.pressScale
+import com.wordduel.app.ui.theme.WordDuelDanger
+import com.wordduel.app.ui.theme.WordDuelGo
+import com.wordduel.app.ui.theme.WordDuelOnGo
+import com.wordduel.app.ui.theme.WordDuelWarn
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
+
+private val TIMER_OPTIONS = listOf(0, 5, 10, 15, 20, 30)
+private val DURATION_OPTIONS = listOf(
+    "0" to "UNLIMITED",
+    "120" to "2M",
+    "300" to "5M",
+    "600" to "10M",
+    "custom" to "CUSTOM",
+)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -87,6 +81,7 @@ fun LobbyScreen(
     pbScore: Int,
     pbChain: Int,
     deepLinkRoomCode: String,
+    onOpenRules: () -> Unit,
     onStartSolo: (name: String, turnSeconds: Int, mode: GameMode) -> Unit,
     onCreateRoom: (name: String, turnSeconds: Int, gameDuration: Int, mode: GameMode) -> Unit,
     onJoinRoom: (name: String, code: String) -> Unit,
@@ -114,30 +109,92 @@ fun LobbyScreen(
         }
     }
 
-    val fieldColors = OutlinedTextFieldDefaults.colors(
-        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-        disabledContainerColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.5f),
-        focusedBorderColor = MaterialTheme.colorScheme.primary,
-        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
-    )
+    val cycleTurn: (Int) -> Int = { current ->
+        val idx = TIMER_OPTIONS.indexOf(current)
+        TIMER_OPTIONS[(idx + 1) % TIMER_OPTIONS.size]
+    }
+    val cycleDuration: () -> Unit = {
+        val idx = DURATION_OPTIONS.indexOfFirst { it.first == durationPreset }
+        durationPreset = DURATION_OPTIONS[(idx + 1) % DURATION_OPTIONS.size].first
+        createError = ""
+    }
+    val activeDurationLabel = DURATION_OPTIONS.firstOrNull { it.first == durationPreset }?.second ?: "5M"
 
-    Column(modifier = Modifier.fillMaxSize()) {
-        // Top sticky controls: Web-parity sliding pill tab bar + compact Display Name
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp, vertical = 20.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Spacer(Modifier.height(8.dp))
+
+        // Classic Coin-Op Title
+        Text(
+            text = "HI-SCORE ${pbScore.coerceAtLeast(0).toString().padStart(5, '0')} • CHAIN $pbChain",
+            style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.5.sp),
+            color = WordDuelGo,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(Modifier.height(6.dp))
+
+        Text(
+            text = "WORDDUEL",
+            style = MaterialTheme.typography.displayLarge.copy(
+                fontSize = 62.sp,
+                lineHeight = 62.sp,
+                letterSpacing = 6.sp,
+                shadow = Shadow(
+                    color = MaterialTheme.colorScheme.tertiary,
+                    offset = Offset(0f, 5f),
+                    blurRadius = 0f,
+                ),
+            ),
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center,
+        )
+
+        Spacer(Modifier.height(22.dp))
+
+        // ▶ Cursor Mode Selector (synced with HorizontalPager swipe)
+        val isMulti = pagerState.currentPage == 0
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            SlidingModeTabs(
-                pagerState = pagerState,
-                onSelectPage = { page ->
-                    scope.launch { pagerState.animateScrollToPage(page) }
-                },
+            Text(
+                text = (if (isMulti) "▶ " else "\u00A0\u00A0") + "MULTIPLAYER",
+                style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 2.5.sp),
+                color = if (isMulti) WordDuelWarn else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .clickable { scope.launch { pagerState.animateScrollToPage(0) } }
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
             )
+            Text(
+                text = (if (!isMulti) "▶ " else "\u00A0\u00A0") + "SOLO ENDLESS",
+                style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 2.5.sp),
+                color = if (!isMulti) WordDuelWarn else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier
+                    .clickable { scope.launch { pagerState.animateScrollToPage(1) } }
+                    .padding(horizontal = 12.dp, vertical = 4.dp),
+            )
+        }
 
-            OutlinedTextField(
+        Spacer(Modifier.height(20.dp))
+
+        // Player Name Underline Input
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.Center,
+        ) {
+            Text(
+                text = "NAME",
+                style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.5.sp),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Spacer(Modifier.width(12.dp))
+            ArcadeUnderlineField(
                 value = name,
                 onValueChange = {
                     if (it.length <= 16) {
@@ -146,697 +203,359 @@ fun LobbyScreen(
                         joinError = ""
                     }
                 },
-                label = { Text("Display Name") },
-                placeholder = { Text("Enter your name...") },
-                leadingIcon = {
-                    Icon(
-                        imageVector = Icons.Rounded.Person,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                },
-                singleLine = true,
-                shape = RoundedCornerShape(18.dp),
-                colors = fieldColors,
-                modifier = Modifier.fillMaxWidth(),
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
+                placeholder = "ENTER NAME",
+                textColor = MaterialTheme.colorScheme.onSurface,
+                capitalization = KeyboardCapitalization.Characters,
+                modifier = Modifier.width(190.dp),
             )
         }
 
-        // Swipeable HorizontalPager between Multiplayer (0) and Solo Endless (1)
+        Spacer(Modifier.height(22.dp))
+
+        // Swipeable pages (0 = Multiplayer, 1 = Solo Endless)
         HorizontalPager(
             state = pagerState,
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f),
-            contentPadding = PaddingValues(horizontal = 16.dp),
-            pageSpacing = 12.dp,
+            modifier = Modifier.fillMaxWidth(),
             beyondViewportPageCount = 1,
+            verticalAlignment = Alignment.Top,
         ) { page ->
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = 4.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                if (page == 0) {
-                    // Join Room Card
-                    Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                        border = BorderStroke(
-                            width = if (deepLinkRoomCode.isNotEmpty()) 2.dp else 1.dp,
-                            color = if (deepLinkRoomCode.isNotEmpty()) {
+            if (page == 0) {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(18.dp),
+                ) {
+                    // Inline clickable Arcade Config Strip
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(18.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ConfigToken(
+                            label = "TIMER",
+                            value = if (createTurnSeconds == 0) "OFF" else "${createTurnSeconds}S",
+                            valueColor = MaterialTheme.colorScheme.onSurface,
+                            onClick = { createTurnSeconds = cycleTurn(createTurnSeconds) },
+                        )
+                        ConfigToken(
+                            label = "CLOCK",
+                            value = activeDurationLabel,
+                            valueColor = MaterialTheme.colorScheme.onSurface,
+                            onClick = cycleDuration,
+                        )
+                        ConfigToken(
+                            label = "RULE",
+                            value = createMode.label.uppercase(),
+                            valueColor = if (createMode == GameMode.ELIMINATION) {
                                 MaterialTheme.colorScheme.primary
                             } else {
-                                MaterialTheme.colorScheme.outlineVariant
+                                WordDuelGo
                             },
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Text(
-                                    text = "Join a Match",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                                if (deepLinkRoomCode.isNotEmpty()) {
-                                    Surface(
-                                        shape = RoundedCornerShape(50),
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    ) {
-                                        Text(
-                                            text = "Invite Link",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                            modifier = Modifier.padding(
-                                                horizontal = 10.dp,
-                                                vertical = 4.dp,
-                                            ),
-                                        )
-                                    }
+                            onClick = {
+                                createMode = if (createMode == GameMode.ELIMINATION) {
+                                    GameMode.PENALTY
+                                } else {
+                                    GameMode.ELIMINATION
                                 }
-                            }
-                            Text(
-                                text = "Enter a 5-character room code from your friend.",
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(top = 2.dp),
-                            )
-
-                            Spacer(Modifier.height(12.dp))
-
-                            val joinInteraction = remember { MutableInteractionSource() }
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                OutlinedTextField(
-                                    value = joinCode,
-                                    onValueChange = { input ->
-                                        val filtered = input.uppercase().filter { it.isLetterOrDigit() }.take(5)
-                                        joinCode = filtered
-                                        joinError = ""
-                                    },
-                                    placeholder = { Text("CODE") },
-                                    singleLine = true,
-                                    shape = RoundedCornerShape(16.dp),
-                                    colors = fieldColors,
-                                    textStyle = MaterialTheme.typography.titleMedium.copy(
-                                        letterSpacing = 3.sp,
-                                    ),
-                                    keyboardOptions = KeyboardOptions(
-                                        capitalization = KeyboardCapitalization.Characters,
-                                    ),
-                                    modifier = Modifier.weight(0.46f),
-                                )
-
-                                Button(
-                                    onClick = {
-                                        val trimmedName = name.trim()
-                                        val cleanCode = joinCode.trim().uppercase()
-                                        when {
-                                            trimmedName.isEmpty() -> joinError = "Enter your display name first."
-                                            cleanCode.length != 5 -> joinError = "Enter the 5-character room code."
-                                            else -> {
-                                                joinError = ""
-                                                onJoinRoom(trimmedName, cleanCode)
-                                            }
-                                        }
-                                    },
-                                    enabled = connected,
-                                    interactionSource = joinInteraction,
-                                    shape = RoundedCornerShape(50),
-                                    modifier = Modifier
-                                        .weight(0.54f)
-                                        .height(54.dp)
-                                        .pressScale(joinInteraction),
-                                ) {
-                                    Text("Join Room", fontWeight = FontWeight.Bold, maxLines = 1)
-                                }
-                            }
-
-                            AnimatedVisibility(
-                                visible = joinError.isNotEmpty(),
-                                enter = expandVertically() + fadeIn(),
-                                exit = shrinkVertically() + fadeOut(),
-                            ) {
-                                Text(
-                                    text = joinError,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                    modifier = Modifier.padding(top = 6.dp),
-                                )
-                            }
-                        }
+                            },
+                        )
                     }
 
-                    // Create Room Card
-                    Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .animateContentSize(spring(stiffness = Spring.StiffnessMediumLow)),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Bolt,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Text(
-                                    text = "Create Room",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(
-                                    text = "Turn Timer",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                FlowRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(0.dp),
-                                ) {
-                                    listOf(0, 5, 10, 15, 20, 30).forEach { sec ->
-                                        StyledOptionChip(
-                                            selected = createTurnSeconds == sec,
-                                            label = if (sec == 0) "Off" else "${sec}s",
-                                            onClick = { createTurnSeconds = sec },
-                                        )
-                                    }
-                                }
-                            }
-
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(
-                                    text = "Match Length",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                FlowRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(0.dp),
-                                ) {
-                                    listOf(
-                                        "0" to "Unlimited",
-                                        "120" to "2m",
-                                        "300" to "5m",
-                                        "600" to "10m",
-                                        "custom" to "Custom",
-                                    ).forEach { (value, label) ->
-                                        StyledOptionChip(
-                                            selected = durationPreset == value,
-                                            label = label,
-                                            onClick = { durationPreset = value },
-                                        )
-                                    }
-                                }
-                                AnimatedVisibility(
-                                    visible = durationPreset == "custom",
-                                    enter = expandVertically(spring(stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
-                                    exit = shrinkVertically() + fadeOut(),
-                                ) {
-                                    OutlinedTextField(
-                                        value = customDurationText,
-                                        onValueChange = {
-                                            customDurationText = it.filter(Char::isDigit).take(4)
-                                        },
-                                        label = { Text("Duration (30–3600 seconds)") },
-                                        singleLine = true,
-                                        colors = fieldColors,
-                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                        shape = RoundedCornerShape(16.dp),
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .padding(top = 6.dp),
-                                    )
-                                }
-                            }
-
-                            ModeSelector(
-                                selectedMode = createMode,
-                                soloContext = false,
-                                onSelect = { createMode = it },
-                            )
-
-                            AnimatedVisibility(
-                                visible = createError.isNotEmpty(),
-                                enter = expandVertically() + fadeIn(),
-                                exit = shrinkVertically() + fadeOut(),
-                            ) {
-                                Text(
-                                    text = createError,
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.error,
-                                )
-                            }
-
-                            val createInteraction = remember { MutableInteractionSource() }
-                            Button(
-                                onClick = {
-                                    val trimmedName = name.trim()
-                                    if (trimmedName.isEmpty()) {
-                                        createError = "Enter your display name first."
-                                        return@Button
-                                    }
-                                    val duration = if (durationPreset == "custom") {
-                                        customDurationText.toIntOrNull() ?: 0
-                                    } else {
-                                        durationPreset.toIntOrNull() ?: 0
-                                    }
-                                    if (durationPreset == "custom" && (duration < 30 || duration > 3600)) {
-                                        createError = "Custom duration must be 30–3600 seconds."
-                                        return@Button
-                                    }
-                                    createError = ""
-                                    onCreateRoom(trimmedName, createTurnSeconds, duration, createMode)
-                                },
-                                enabled = connected,
-                                interactionSource = createInteraction,
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(50.dp)
-                                    .pressScale(createInteraction),
-                            ) {
-                                Text("Create Room", fontWeight = FontWeight.Bold)
-                            }
-                        }
-                    }
-                } else {
-                    // Solo Personal Best Card
-                    Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.fillMaxWidth(),
+                    AnimatedVisibility(
+                        visible = durationPreset == "custom",
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut(),
                     ) {
                         Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(IntrinsicSize.Max)
-                                .padding(14.dp),
+                            verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
                         ) {
-                            Surface(
-                                shape = RoundedCornerShape(18.dp),
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(14.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center,
-                                ) {
-                                    Row(
-                                        verticalAlignment = Alignment.CenterVertically,
-                                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Rounded.EmojiEvents,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(14.dp),
-                                        )
-                                        Text(
-                                            text = "BEST SCORE",
-                                            style = MaterialTheme.typography.labelSmall,
-                                            fontWeight = FontWeight.Bold,
-                                        )
-                                    }
-                                    Spacer(Modifier.height(2.dp))
-                                    AnimatedCounterText(
-                                        count = pbScore,
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    )
-                                }
-                            }
-
-                            Surface(
-                                shape = RoundedCornerShape(18.dp),
-                                color = MaterialTheme.colorScheme.tertiaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .fillMaxHeight(),
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxSize()
-                                        .padding(14.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally,
-                                    verticalArrangement = Arrangement.Center,
-                                ) {
-                                    Text(
-                                        text = "LONGEST CHAIN",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Spacer(Modifier.height(2.dp))
-                                    AnimatedCounterText(
-                                        count = pbChain,
-                                        style = MaterialTheme.typography.headlineMedium,
-                                        color = MaterialTheme.colorScheme.onTertiaryContainer,
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Solo Config Card
-                    Card(
-                        shape = RoundedCornerShape(24.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = MaterialTheme.colorScheme.surfaceContainer,
-                        ),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(12.dp),
-                        ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Person,
-                                    contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
-                                    modifier = Modifier.size(18.dp),
-                                )
-                                Text(
-                                    text = "Solo Endless Run",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
-                                )
-                            }
-
-                            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(
-                                    text = "Turn Timer",
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                FlowRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalArrangement = Arrangement.spacedBy(0.dp),
-                                ) {
-                                    listOf(0, 5, 10, 15, 20, 30).forEach { sec ->
-                                        StyledOptionChip(
-                                            selected = soloTurnSeconds == sec,
-                                            label = if (sec == 0) "Relaxed" else "${sec}s",
-                                            onClick = { soloTurnSeconds = sec },
-                                        )
-                                    }
-                                }
-                            }
-
-                            ModeSelector(
-                                selectedMode = soloMode,
-                                soloContext = true,
-                                onSelect = { soloMode = it },
+                            Text(
+                                text = "CUSTOM SEC (30–3600)",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
-
-                            val soloInteraction = remember { MutableInteractionSource() }
-                            Button(
-                                onClick = {
-                                    val trimmed = name.trim().ifEmpty { "Player" }
-                                    onStartSolo(trimmed, soloTurnSeconds, soloMode)
-                                },
-                                enabled = connected,
-                                interactionSource = soloInteraction,
-                                shape = RoundedCornerShape(50),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(50.dp)
-                                    .pressScale(soloInteraction),
-                            ) {
-                                Text("Start Solo Run", fontWeight = FontWeight.Bold)
-                            }
+                            ArcadeUnderlineField(
+                                value = customDurationText,
+                                onValueChange = { customDurationText = it.filter(Char::isDigit).take(4) },
+                                placeholder = "90",
+                                textColor = WordDuelWarn,
+                                keyboardType = KeyboardType.Number,
+                                modifier = Modifier.width(84.dp),
+                            )
                         }
                     }
-                }
 
-                RulesDropdown()
+                    // Stacked Coin-Op Actions: Create Room + Code/Join
+                    ArcadeActionButton(
+                        label = "CREATE ROOM",
+                        enabled = connected,
+                        containerColor = MaterialTheme.colorScheme.primary,
+                        contentColor = MaterialTheme.colorScheme.onPrimary,
+                        onClick = {
+                            val trimmedName = name.trim()
+                            if (trimmedName.isEmpty()) {
+                                createError = "ENTER YOUR NAME FIRST."
+                                return@ArcadeActionButton
+                            }
+                            val duration = if (durationPreset == "custom") {
+                                customDurationText.toIntOrNull() ?: 0
+                            } else {
+                                durationPreset.toIntOrNull() ?: 0
+                            }
+                            if (durationPreset == "custom" && (duration < 30 || duration > 3600)) {
+                                createError = "CUSTOM CLOCK MUST BE 30–3600S."
+                                return@ArcadeActionButton
+                            }
+                            createError = ""
+                            joinError = ""
+                            onCreateRoom(trimmedName, createTurnSeconds, duration, createMode)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.Bottom,
+                    ) {
+                        ArcadeUnderlineField(
+                            value = joinCode,
+                            onValueChange = { input ->
+                                joinCode = input.uppercase().filter { it.isLetterOrDigit() }.take(5)
+                                joinError = ""
+                            },
+                            placeholder = deepLinkRoomCode.ifEmpty { "CODE" },
+                            textColor = WordDuelWarn,
+                            capitalization = KeyboardCapitalization.Characters,
+                            letterSpacingSp = 4f,
+                            modifier = Modifier.weight(1f),
+                        )
+
+                        ArcadeActionButton(
+                            label = "JOIN",
+                            enabled = connected,
+                            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            contentColor = MaterialTheme.colorScheme.onSurface,
+                            borderColor = MaterialTheme.colorScheme.outlineVariant,
+                            onClick = {
+                                val trimmedName = name.trim()
+                                val cleanCode = joinCode.trim().uppercase()
+                                when {
+                                    trimmedName.isEmpty() -> joinError = "ENTER YOUR NAME FIRST."
+                                    cleanCode.length != 5 -> joinError = "ENTER THE 5-LETTER ROOM CODE."
+                                    else -> {
+                                        joinError = ""
+                                        createError = ""
+                                        onJoinRoom(trimmedName, cleanCode)
+                                    }
+                                }
+                            },
+                            modifier = Modifier.width(112.dp),
+                        )
+                    }
+
+                    if (deepLinkRoomCode.isNotEmpty()) {
+                        Text(
+                            text = "INVITE LINK DETECTED: $deepLinkRoomCode",
+                            style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp),
+                            color = WordDuelGo,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+
+                    val err = createError.ifEmpty { joinError }
+                    if (err.isNotEmpty()) {
+                        Text(
+                            text = err,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = WordDuelDanger,
+                            textAlign = TextAlign.Center,
+                        )
+                    }
+                }
+            } else {
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(20.dp),
+                ) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(22.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        ConfigToken(
+                            label = "TIMER",
+                            value = if (soloTurnSeconds == 0) "RELAXED" else "${soloTurnSeconds}S",
+                            valueColor = MaterialTheme.colorScheme.onSurface,
+                            onClick = { soloTurnSeconds = cycleTurn(soloTurnSeconds) },
+                        )
+                        ConfigToken(
+                            label = "RULE",
+                            value = soloMode.label.uppercase(),
+                            valueColor = if (soloMode == GameMode.ELIMINATION) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                WordDuelGo
+                            },
+                            onClick = {
+                                soloMode = if (soloMode == GameMode.ELIMINATION) {
+                                    GameMode.PENALTY
+                                } else {
+                                    GameMode.ELIMINATION
+                                }
+                            },
+                        )
+                    }
+
+                    ArcadeActionButton(
+                        label = "PRESS START",
+                        enabled = connected,
+                        containerColor = WordDuelGo,
+                        contentColor = WordDuelOnGo,
+                        onClick = {
+                            val trimmed = name.trim().ifEmpty { "Player" }
+                            onStartSolo(trimmed, soloTurnSeconds, soloMode)
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             }
         }
-    }
-}
 
-/**
- * Web-parity rounded pill tab switcher whose indicator slides continuously
- * with HorizontalPager drag gestures.
- */
-@Composable
-private fun SlidingModeTabs(
-    pagerState: PagerState,
-    onSelectPage: (Int) -> Unit,
-) {
-    val position = (pagerState.currentPage + pagerState.currentPageOffsetFraction).coerceIn(0f, 1f)
+        Spacer(Modifier.height(26.dp))
 
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp),
-    ) {
-        BoxWithConstraints(
+        // Always-accessible Rules Link
+        Text(
+            text = "HOW TO PLAY & SCORING",
+            style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 2.sp),
+            color = WordDuelWarn,
+            textDecoration = TextDecoration.Underline,
             modifier = Modifier
-                .fillMaxSize()
-                .padding(4.dp),
-        ) {
-            val tabWidthPx = (constraints.maxWidth / 2f)
-            val tabWidthDp = maxWidth / 2
+                .clickable(onClick = onOpenRules)
+                .padding(horizontal = 12.dp, vertical = 6.dp),
+        )
 
-            // Sliding active pill
-            Box(
-                modifier = Modifier
-                    .offset { IntOffset((tabWidthPx * position).roundToInt(), 0) }
-                    .width(tabWidthDp)
-                    .fillMaxHeight()
-                    .clip(RoundedCornerShape(50))
-                    .background(MaterialTheme.colorScheme.secondaryContainer),
-            )
-
-            Row(modifier = Modifier.fillMaxSize()) {
-                val multiColor by animateColorAsState(
-                    targetValue = if (position < 0.5f) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    label = "multiTabColor",
-                )
-                val soloColor by animateColorAsState(
-                    targetValue = if (position >= 0.5f) {
-                        MaterialTheme.colorScheme.onSecondaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    label = "soloTabColor",
-                )
-
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(50))
-                        .clickable { onSelectPage(0) },
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Group,
-                        contentDescription = null,
-                        tint = multiColor,
-                        modifier = Modifier.size(17.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "Multiplayer",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = multiColor,
-                        maxLines = 1,
-                    )
-                }
-
-                Row(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .clip(RoundedCornerShape(50))
-                        .clickable { onSelectPage(1) },
-                    horizontalArrangement = Arrangement.Center,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Person,
-                        contentDescription = null,
-                        tint = soloColor,
-                        modifier = Modifier.size(17.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = "Solo Endless",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.Bold,
-                        color = soloColor,
-                        maxLines = 1,
-                    )
-                }
-            }
-        }
+        Spacer(Modifier.height(12.dp))
     }
 }
 
 @Composable
-private fun StyledOptionChip(
-    selected: Boolean,
+private fun ConfigToken(
     label: String,
+    value: String,
+    valueColor: Color,
     onClick: () -> Unit,
 ) {
-    FilterChip(
-        selected = selected,
-        onClick = onClick,
-        shape = RoundedCornerShape(14.dp),
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-            selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-            labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-        ),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = true,
-            selected = selected,
-            borderColor = MaterialTheme.colorScheme.outlineVariant,
-            selectedBorderColor = MaterialTheme.colorScheme.primary,
-        ),
-        label = {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
-            )
+    val muted = MaterialTheme.colorScheme.onSurfaceVariant
+    Text(
+        text = buildAnnotatedString {
+            withStyle(SpanStyle(color = muted)) { append("$label: ") }
+            withStyle(SpanStyle(color = valueColor)) { append(value) }
         },
+        style = MaterialTheme.typography.labelLarge.copy(letterSpacing = 1.sp),
+        modifier = Modifier
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
     )
 }
 
 @Composable
-private fun ModeSelector(
-    selectedMode: GameMode,
-    soloContext: Boolean,
-    onSelect: (GameMode) -> Unit,
+internal fun ArcadeUnderlineField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    placeholder: String,
+    textColor: Color,
+    modifier: Modifier = Modifier,
+    capitalization: KeyboardCapitalization = KeyboardCapitalization.None,
+    keyboardType: KeyboardType = KeyboardType.Text,
+    letterSpacingSp: Float = 1.8f,
 ) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(
-            text = "Mistake Rule",
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            GameMode.entries.forEach { opt ->
-                val isSelected = selectedMode == opt
-                val interaction = remember { MutableInteractionSource() }
-                val bg by animateColorAsState(
-                    targetValue = if (isSelected) {
-                        MaterialTheme.colorScheme.primaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
-                    },
-                    label = "modeBg",
-                )
-                val fg by animateColorAsState(
-                    targetValue = if (isSelected) {
-                        MaterialTheme.colorScheme.onPrimaryContainer
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    label = "modeFg",
-                )
-                val borderCol by animateColorAsState(
-                    targetValue = if (isSelected) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.outlineVariant
-                    },
-                    label = "modeBorder",
-                )
-
-                Surface(
-                    onClick = { onSelect(opt) },
-                    interactionSource = interaction,
-                    shape = RoundedCornerShape(18.dp),
-                    color = bg,
-                    contentColor = fg,
-                    border = BorderStroke(1.dp, borderCol),
-                    modifier = Modifier
-                        .weight(1f)
-                        .pressScale(interaction),
-                ) {
-                    Column(modifier = Modifier.padding(12.dp)) {
+    val lineColor = MaterialTheme.colorScheme.outlineVariant
+    val placeholderColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
+    Column(modifier = modifier) {
+        BasicTextField(
+            value = value,
+            onValueChange = onValueChange,
+            singleLine = true,
+            cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
+            textStyle = MaterialTheme.typography.titleLarge.copy(
+                color = textColor,
+                textAlign = TextAlign.Center,
+                letterSpacing = letterSpacingSp.sp,
+            ),
+            keyboardOptions = KeyboardOptions(
+                capitalization = capitalization,
+                keyboardType = keyboardType,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 8.dp),
+            decorationBox = { innerTextField ->
+                Box(contentAlignment = Alignment.Center) {
+                    if (value.isEmpty()) {
                         Text(
-                            text = opt.label,
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            text = if (opt == GameMode.ELIMINATION) {
-                                if (soloContext) "1 mistake ends run" else "1 mistake ends match"
-                            } else {
-                                "-3 pts per mistake"
-                            },
-                            style = MaterialTheme.typography.bodySmall,
+                            text = placeholder,
+                            style = MaterialTheme.typography.titleLarge.copy(
+                                color = placeholderColor,
+                                letterSpacing = letterSpacingSp.sp,
+                            ),
+                            textAlign = TextAlign.Center,
+                            maxLines = 1,
                         )
                     }
+                    innerTextField()
                 }
-            }
+            },
+        )
+        HorizontalDivider(thickness = 2.dp, color = lineColor)
+    }
+}
+
+@Composable
+internal fun ArcadeActionButton(
+    label: String,
+    enabled: Boolean,
+    containerColor: Color,
+    contentColor: Color,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    borderColor: Color? = null,
+) {
+    val interaction = remember { MutableInteractionSource() }
+    val shape = RoundedCornerShape(4.dp)
+    Box(
+        modifier = modifier
+            .alpha(if (enabled) 1f else 0.45f)
+            .pressScale(interaction),
+    ) {
+        // Hard arcade bottom shadow matching .wd-arc-btn
+        Box(
+            modifier = Modifier
+                .matchParentSize()
+                .offset(y = 3.dp)
+                .background(Color.Black.copy(alpha = 0.45f), shape),
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(containerColor, shape)
+                .then(if (borderColor != null) Modifier.border(2.dp, borderColor, shape) else Modifier)
+                .clickable(
+                    enabled = enabled,
+                    interactionSource = interaction,
+                    indication = null,
+                    onClick = onClick,
+                )
+                .padding(horizontal = 16.dp, vertical = 13.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 2.sp),
+                color = contentColor,
+                maxLines = 1,
+                softWrap = false,
+            )
         }
     }
 }

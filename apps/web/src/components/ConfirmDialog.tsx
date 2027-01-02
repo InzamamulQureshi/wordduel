@@ -43,29 +43,34 @@ export function ConfirmDialog({
       onKeyDown={(e) => {
         if (e.key === 'Escape') onCancel();
       }}
-      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-black/65 p-4"
+      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-black/75 p-4"
     >
       <div
-        className="wd-arcade-panel animate-fade-up w-full max-w-sm p-5"
+        className="animate-fade-up w-full max-w-sm p-6"
         style={{
-          backgroundColor: 'var(--md-surface-container-high)',
+          backgroundColor: 'var(--md-surface-container)',
           color: 'var(--md-on-surface)',
           border: '2px solid var(--md-outline-variant)',
+          boxShadow: '0 6px 0 var(--wd-shadow)',
         }}
       >
-        <h2 className="text-xl tracking-wide uppercase">{title}</h2>
-        <p className="mt-2 text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
+        <h2
+          className="text-2xl tracking-wider uppercase"
+          style={{ color: destructive ? 'var(--wd-danger)' : 'var(--md-primary)' }}
+        >
+          {title}
+        </h2>
+        <p className="mt-2 text-base" style={{ color: 'var(--md-on-surface-variant)' }}>
           {description}
         </p>
-        <div className="mt-5 flex justify-end gap-2.5">
+        <div className="mt-5 flex gap-3">
           <button
             type="button"
             onClick={onCancel}
-            className="wd-arcade-btn cursor-pointer px-4 py-2 text-sm uppercase"
+            className="wd-arc-btn flex-1 cursor-pointer py-2.5 text-base uppercase"
             style={{
               backgroundColor: 'var(--md-surface-container-highest)',
               color: 'var(--md-on-surface)',
-              border: '2px solid var(--md-outline-variant)',
             }}
           >
             {cancelLabel}
@@ -73,10 +78,10 @@ export function ConfirmDialog({
           <button
             type="button"
             onClick={onConfirm}
-            className="wd-arcade-btn cursor-pointer px-5 py-2 text-sm uppercase"
+            className="wd-arc-btn flex-1 cursor-pointer py-2.5 text-base uppercase"
             style={{
-              backgroundColor: destructive ? 'var(--md-error-container)' : 'var(--md-primary)',
-              color: destructive ? 'var(--md-on-error-container)' : 'var(--md-on-primary)',
+              backgroundColor: destructive ? 'var(--wd-danger)' : 'var(--md-primary)',
+              color: destructive ? '#ffffff' : 'var(--md-on-primary)',
             }}
           >
             {confirmLabel}

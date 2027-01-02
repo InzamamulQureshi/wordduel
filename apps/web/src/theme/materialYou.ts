@@ -1,67 +1,185 @@
-import {
-  Hct,
-  MaterialDynamicColors,
-  SchemeTonalSpot,
-  argbFromHex,
-  hexFromArgb,
-} from '@material/material-color-utilities';
-
-export interface SeedOption {
+export interface ArcadePalette {
+  id: string;
   name: string;
-  hex: string;
+  isLight: boolean;
+  swatch: string;
+  vars: Record<string, string>;
 }
 
-export const MATERIAL_YOU_SEEDS: SeedOption[] = [
-  { name: 'Indigo', hex: '#6750A4' },
-  { name: 'Teal', hex: '#006874' },
-  { name: 'Crimson', hex: '#9C4146' },
-  { name: 'Sage', hex: '#386A20' },
-  { name: 'Amber', hex: '#7C5800' },
+export const ARCADE_PALETTES: readonly [ArcadePalette, ...ArcadePalette[]] = [
+  {
+    id: 'cabinet',
+    name: "Cabinet '88",
+    isLight: false,
+    swatch: '#f5a623',
+    vars: {
+      '--md-surface': '#15100d',
+      '--md-surface-container-lowest': '#0d0907',
+      '--md-surface-container-low': '#1b1410',
+      '--md-surface-container': '#211914',
+      '--md-surface-container-high': '#2a2019',
+      '--md-surface-container-highest': '#35281f',
+      '--md-on-surface': '#fff2d6',
+      '--md-on-surface-variant': '#b09a7c',
+      '--md-outline': '#705843',
+      '--md-outline-variant': '#4c3a2b',
+      '--md-primary': '#f5a623',
+      '--md-on-primary': '#1a1102',
+      '--md-primary-container': '#3d2a0d',
+      '--md-on-primary-container': '#ffdf9e',
+      '--md-secondary': '#d6c1a3',
+      '--md-on-secondary': '#231910',
+      '--md-secondary-container': '#33271e',
+      '--md-on-secondary-container': '#fff2d6',
+      '--md-tertiary': '#e84d3d',
+      '--md-on-tertiary': '#ffffff',
+      '--md-tertiary-container': '#3f1916',
+      '--md-on-tertiary-container': '#ffd0ca',
+      '--md-error': '#ff7b6b',
+      '--md-on-error': '#2e0805',
+      '--md-error-container': '#4c1813',
+      '--md-on-error-container': '#ffd8d2',
+      '--wd-go': '#2ec97d',
+      '--wd-on-go': '#042414',
+      '--wd-warn': '#ffdd57',
+      '--wd-danger': '#e84d3d',
+      '--wd-hi': '#ffdd57',
+      '--wd-shadow': '#000000',
+    },
+  },
+  {
+    id: 'namco',
+    name: 'Namco Black',
+    isLight: false,
+    swatch: '#38bdf8',
+    vars: {
+      '--md-surface': '#08090c',
+      '--md-surface-container-lowest': '#040507',
+      '--md-surface-container-low': '#0e1118',
+      '--md-surface-container': '#12151e',
+      '--md-surface-container-high': '#1a1f2c',
+      '--md-surface-container-highest': '#232a3c',
+      '--md-on-surface': '#f5f7ff',
+      '--md-on-surface-variant': '#8c96b0',
+      '--md-outline': '#4e5b7d',
+      '--md-outline-variant': '#2f3852',
+      '--md-primary': '#38bdf8',
+      '--md-on-primary': '#041926',
+      '--md-primary-container': '#0e324a',
+      '--md-on-primary-container': '#cceeff',
+      '--md-secondary': '#b0bcd9',
+      '--md-on-secondary': '#101624',
+      '--md-secondary-container': '#1c2436',
+      '--md-on-secondary-container': '#f5f7ff',
+      '--md-tertiary': '#ff4d6d',
+      '--md-on-tertiary': '#ffffff',
+      '--md-tertiary-container': '#471222',
+      '--md-on-tertiary-container': '#ffd1db',
+      '--md-error': '#ff6b81',
+      '--md-on-error': '#2e050d',
+      '--md-error-container': '#4a121d',
+      '--md-on-error-container': '#ffd6dc',
+      '--wd-go': '#34d399',
+      '--wd-on-go': '#042418',
+      '--wd-warn': '#ffe033',
+      '--wd-danger': '#ff4d6d',
+      '--wd-hi': '#ffe033',
+      '--wd-shadow': '#000000',
+    },
+  },
+  {
+    id: 'neogeo',
+    name: 'Neo-Geo Navy',
+    isLight: false,
+    swatch: '#ffbe0b',
+    vars: {
+      '--md-surface': '#111936',
+      '--md-surface-container-lowest': '#0a0f22',
+      '--md-surface-container-low': '#152045',
+      '--md-surface-container': '#1a2650',
+      '--md-surface-container-high': '#233266',
+      '--md-surface-container-highest': '#2c3e7d',
+      '--md-on-surface': '#fff4e6',
+      '--md-on-surface-variant': '#a1b2db',
+      '--md-outline': '#566eb8',
+      '--md-outline-variant': '#3b4f8f',
+      '--md-primary': '#ffbe0b',
+      '--md-on-primary': '#1c1400',
+      '--md-primary-container': '#4a3806',
+      '--md-on-primary-container': '#ffedb3',
+      '--md-secondary': '#c2cfee',
+      '--md-on-secondary': '#141e40',
+      '--md-secondary-container': '#243469',
+      '--md-on-secondary-container': '#fff4e6',
+      '--md-tertiary': '#ff006e',
+      '--md-on-tertiary': '#ffffff',
+      '--md-tertiary-container': '#4d0827',
+      '--md-on-tertiary-container': '#ffcce1',
+      '--md-error': '#ff5c8a',
+      '--md-on-error': '#2e0411',
+      '--md-error-container': '#4d0f22',
+      '--md-on-error-container': '#ffd4df',
+      '--wd-go': '#00e676',
+      '--wd-on-go': '#032615',
+      '--wd-warn': '#ffdd57',
+      '--wd-danger': '#ff3b6b',
+      '--wd-hi': '#3a86ff',
+      '--wd-shadow': '#060914',
+    },
+  },
+  {
+    id: 'famicom',
+    name: 'Famicom Cream',
+    isLight: true,
+    swatch: '#c92a2a',
+    vars: {
+      '--md-surface': '#f2e9db',
+      '--md-surface-container-lowest': '#fff9ef',
+      '--md-surface-container-low': '#ece0ce',
+      '--md-surface-container': '#e6d9c5',
+      '--md-surface-container-high': '#dfd0b9',
+      '--md-surface-container-highest': '#d5c4aa',
+      '--md-on-surface': '#1f1a17',
+      '--md-on-surface-variant': '#665a4f',
+      '--md-outline': '#8b7b6a',
+      '--md-outline-variant': '#b9aa96',
+      '--md-primary': '#c92a2a',
+      '--md-on-primary': '#fff9ef',
+      '--md-primary-container': '#f7d6d6',
+      '--md-on-primary-container': '#541111',
+      '--md-secondary': '#4a4038',
+      '--md-on-secondary': '#fff9ef',
+      '--md-secondary-container': '#dfd0b9',
+      '--md-on-secondary-container': '#1f1a17',
+      '--md-tertiary': '#1f7a7a',
+      '--md-on-tertiary': '#fff9ef',
+      '--md-tertiary-container': '#cfe8e8',
+      '--md-on-tertiary-container': '#0e3c3c',
+      '--md-error': '#b3261e',
+      '--md-on-error': '#ffffff',
+      '--md-error-container': '#f9dedc',
+      '--md-on-error-container': '#410e0b',
+      '--wd-go': '#1f7a52',
+      '--wd-on-go': '#fff9ef',
+      '--wd-warn': '#b5770f',
+      '--wd-danger': '#c92a2a',
+      '--wd-hi': '#c92a2a',
+      '--wd-shadow': '#1f1a17',
+    },
+  },
 ];
 
-export const DEFAULT_SEED_HEX = '#6750A4';
+export const DEFAULT_PALETTE_ID = 'cabinet';
 
-const TOKEN_MAP = [
-  ['--md-primary', MaterialDynamicColors.primary],
-  ['--md-on-primary', MaterialDynamicColors.onPrimary],
-  ['--md-primary-container', MaterialDynamicColors.primaryContainer],
-  ['--md-on-primary-container', MaterialDynamicColors.onPrimaryContainer],
-  ['--md-secondary', MaterialDynamicColors.secondary],
-  ['--md-on-secondary', MaterialDynamicColors.onSecondary],
-  ['--md-secondary-container', MaterialDynamicColors.secondaryContainer],
-  ['--md-on-secondary-container', MaterialDynamicColors.onSecondaryContainer],
-  ['--md-tertiary', MaterialDynamicColors.tertiary],
-  ['--md-on-tertiary', MaterialDynamicColors.onTertiary],
-  ['--md-tertiary-container', MaterialDynamicColors.tertiaryContainer],
-  ['--md-on-tertiary-container', MaterialDynamicColors.onTertiaryContainer],
-  ['--md-error', MaterialDynamicColors.error],
-  ['--md-on-error', MaterialDynamicColors.onError],
-  ['--md-error-container', MaterialDynamicColors.errorContainer],
-  ['--md-on-error-container', MaterialDynamicColors.onErrorContainer],
-  ['--md-surface', MaterialDynamicColors.surface],
-  ['--md-surface-container-lowest', MaterialDynamicColors.surfaceContainerLowest],
-  ['--md-surface-container-low', MaterialDynamicColors.surfaceContainerLow],
-  ['--md-surface-container', MaterialDynamicColors.surfaceContainer],
-  ['--md-surface-container-high', MaterialDynamicColors.surfaceContainerHigh],
-  ['--md-surface-container-highest', MaterialDynamicColors.surfaceContainerHighest],
-  ['--md-on-surface', MaterialDynamicColors.onSurface],
-  ['--md-on-surface-variant', MaterialDynamicColors.onSurfaceVariant],
-  ['--md-outline', MaterialDynamicColors.outline],
-  ['--md-outline-variant', MaterialDynamicColors.outlineVariant],
-] as const;
-
-export function applyMaterialYouTheme(seedHex: string, isDark: boolean): void {
-  const sourceHct = Hct.fromInt(argbFromHex(seedHex));
-  const scheme = new SchemeTonalSpot(sourceHct, isDark, 0);
+export function applyArcadePalette(paletteId: string): ArcadePalette {
+  const palette = ARCADE_PALETTES.find((p) => p.id === paletteId) ?? ARCADE_PALETTES[0];
   const root = document.documentElement;
-
-  for (const [cssVar, dynamicColor] of TOKEN_MAP) {
-    root.style.setProperty(cssVar, hexFromArgb(dynamicColor.getArgb(scheme)));
+  for (const [key, value] of Object.entries(palette.vars)) {
+    root.style.setProperty(key, value);
   }
-
-  const surfaceHex = hexFromArgb(MaterialDynamicColors.surface.getArgb(scheme));
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   if (themeMeta) {
-    themeMeta.setAttribute('content', surfaceHex);
+    themeMeta.setAttribute('content', palette.vars['--md-surface'] ?? '#15100d');
   }
+  return palette;
 }

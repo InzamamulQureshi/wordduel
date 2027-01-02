@@ -1,25 +1,29 @@
 package com.wordduel.app.ui.theme
 
-import android.os.Build
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
@@ -30,302 +34,130 @@ import androidx.compose.ui.unit.sp
 import com.wordduel.app.R
 import com.wordduel.app.data.ThemeSeed
 
-// Playful arcade accent tokens shared with apps/web/src/styles/index.css.
-val WordDuelGo = Color(0xFF34D399)
-val WordDuelOnGo = Color(0xFF052E16)
-val WordDuelWarn = Color(0xFFFBBF24)
-val WordDuelDanger = Color(0xFFF87171)
+// Coin-Op Arcade feedback tokens matching apps/web/src/styles/index.css
+val WordDuelGo = Color(0xFF2EC97D)
+val WordDuelOnGo = Color(0xFF042414)
+val WordDuelWarn = Color(0xFFFFDD57)
+val WordDuelDanger = Color(0xFFE84D3D)
 
-// Generated from @material/material-color-utilities SchemeTonalSpot for exact Web parity.
-
-private val IndigoDark = darkColorScheme(
-    primary = Color(0xFFCFBDFE),
-    onPrimary = Color(0xFF36275D),
-    primaryContainer = Color(0xFF4D3D75),
-    onPrimaryContainer = Color(0xFFE9DDFF),
-    secondary = Color(0xFFCBC2DB),
-    onSecondary = Color(0xFF332D41),
-    secondaryContainer = Color(0xFF4A4458),
-    onSecondaryContainer = Color(0xFFE8DEF8),
-    tertiary = Color(0xFFEFB8C8),
-    onTertiary = Color(0xFF4A2532),
-    tertiaryContainer = Color(0xFF633B48),
-    onTertiaryContainer = Color(0xFFFFD9E3),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    surface = Color(0xFF141218),
-    surfaceContainerLowest = Color(0xFF0F0D13),
-    surfaceContainerLow = Color(0xFF1D1B20),
-    surfaceContainer = Color(0xFF211F24),
-    surfaceContainerHigh = Color(0xFF2B292F),
-    surfaceContainerHighest = Color(0xFF36343A),
-    onSurface = Color(0xFFE6E0E9),
-    onSurfaceVariant = Color(0xFFCAC4CF),
-    outline = Color(0xFF948F99),
-    outlineVariant = Color(0xFF49454E),
-)
-
-private val IndigoLight = lightColorScheme(
-    primary = Color(0xFF65558F),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFE9DDFF),
-    onPrimaryContainer = Color(0xFF4D3D75),
-    secondary = Color(0xFF625B71),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE8DEF8),
-    onSecondaryContainer = Color(0xFF4A4458),
-    tertiary = Color(0xFF7E5260),
+// Cabinet '88 (Default)
+private val Cabinet88Scheme = darkColorScheme(
+    primary = Color(0xFFF5A623),
+    onPrimary = Color(0xFF1A1102),
+    primaryContainer = Color(0xFF3D2A0D),
+    onPrimaryContainer = Color(0xFFFFDF9E),
+    secondary = Color(0xFFD6C1A3),
+    onSecondary = Color(0xFF231910),
+    secondaryContainer = Color(0xFF33271E),
+    onSecondaryContainer = Color(0xFFFFF2D6),
+    tertiary = Color(0xFFE84D3D),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFFD9E3),
-    onTertiaryContainer = Color(0xFF633B48),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF93000A),
-    surface = Color(0xFFFDF7FF),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF8F2FA),
-    surfaceContainer = Color(0xFFF2ECF4),
-    surfaceContainerHigh = Color(0xFFECE6EE),
-    surfaceContainerHighest = Color(0xFFE6E0E9),
-    onSurface = Color(0xFF1D1B20),
-    onSurfaceVariant = Color(0xFF49454E),
-    outline = Color(0xFF7A757F),
-    outlineVariant = Color(0xFFCAC4CF),
+    tertiaryContainer = Color(0xFF3F1916),
+    onTertiaryContainer = Color(0xFFFFD0CA),
+    error = Color(0xFFFF7B6B),
+    onError = Color(0xFF2E0805),
+    errorContainer = Color(0xFF4C1813),
+    onErrorContainer = Color(0xFFFFD8D2),
+    surface = Color(0xFF15100D),
+    surfaceContainerLowest = Color(0xFF0D0907),
+    surfaceContainerLow = Color(0xFF1B1410),
+    surfaceContainer = Color(0xFF211914),
+    surfaceContainerHigh = Color(0xFF2A2019),
+    surfaceContainerHighest = Color(0xFF35281F),
+    onSurface = Color(0xFFFFF2D6),
+    onSurfaceVariant = Color(0xFFB09A7C),
+    outline = Color(0xFF705843),
+    outlineVariant = Color(0xFF4C3A2B),
 )
 
-private val TealDark = darkColorScheme(
-    primary = Color(0xFF82D3E1),
-    onPrimary = Color(0xFF00363D),
-    primaryContainer = Color(0xFF004F58),
-    onPrimaryContainer = Color(0xFF9EEFFE),
-    secondary = Color(0xFFB1CBD0),
-    onSecondary = Color(0xFF1C3438),
-    secondaryContainer = Color(0xFF334B4F),
-    onSecondaryContainer = Color(0xFFCDE7EC),
-    tertiary = Color(0xFFBBC6EA),
-    onTertiary = Color(0xFF24304D),
-    tertiaryContainer = Color(0xFF3B4665),
-    onTertiaryContainer = Color(0xFFD9E2FF),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    surface = Color(0xFF0E1415),
-    surfaceContainerLowest = Color(0xFF090F10),
-    surfaceContainerLow = Color(0xFF171D1E),
-    surfaceContainer = Color(0xFF1B2122),
-    surfaceContainerHigh = Color(0xFF252B2C),
-    surfaceContainerHighest = Color(0xFF303637),
-    onSurface = Color(0xFFDEE3E5),
-    onSurfaceVariant = Color(0xFFBFC8CA),
-    outline = Color(0xFF899294),
-    outlineVariant = Color(0xFF3F484A),
-)
-
-private val TealLight = lightColorScheme(
-    primary = Color(0xFF006874),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFF9EEFFE),
-    onPrimaryContainer = Color(0xFF004F58),
-    secondary = Color(0xFF4A6267),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFCDE7EC),
-    onSecondaryContainer = Color(0xFF334B4F),
-    tertiary = Color(0xFF535E7D),
+// Namco Black
+private val NamcoBlackScheme = darkColorScheme(
+    primary = Color(0xFF38BDF8),
+    onPrimary = Color(0xFF041926),
+    primaryContainer = Color(0xFF0E324A),
+    onPrimaryContainer = Color(0xFFCCEEFF),
+    secondary = Color(0xFFB0BCD9),
+    onSecondary = Color(0xFF101624),
+    secondaryContainer = Color(0xFF1C2436),
+    onSecondaryContainer = Color(0xFFF5F7FF),
+    tertiary = Color(0xFFFF4D6D),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFDAE2FF),
-    onTertiaryContainer = Color(0xFF3B4665),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF93000A),
-    surface = Color(0xFFF5FAFB),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFEFF5F6),
-    surfaceContainer = Color(0xFFE9EFF0),
-    surfaceContainerHigh = Color(0xFFE3E9EA),
-    surfaceContainerHighest = Color(0xFFDEE3E5),
-    onSurface = Color(0xFF171D1E),
-    onSurfaceVariant = Color(0xFF3F484A),
-    outline = Color(0xFF6F797B),
-    outlineVariant = Color(0xFFBFC8CA),
+    tertiaryContainer = Color(0xFF471222),
+    onTertiaryContainer = Color(0xFFFFD1DB),
+    error = Color(0xFFFF6B81),
+    onError = Color(0xFF2E050D),
+    errorContainer = Color(0xFF4A121D),
+    onErrorContainer = Color(0xFFFFD6DC),
+    surface = Color(0xFF08090C),
+    surfaceContainerLowest = Color(0xFF040507),
+    surfaceContainerLow = Color(0xFF0E1118),
+    surfaceContainer = Color(0xFF12151E),
+    surfaceContainerHigh = Color(0xFF1A1F2C),
+    surfaceContainerHighest = Color(0xFF232A3C),
+    onSurface = Color(0xFFF5F7FF),
+    onSurfaceVariant = Color(0xFF8C96B0),
+    outline = Color(0xFF4E5B7D),
+    outlineVariant = Color(0xFF2F3852),
 )
 
-private val CrimsonDark = darkColorScheme(
-    primary = Color(0xFFFFB3B3),
-    onPrimary = Color(0xFF561D21),
-    primaryContainer = Color(0xFF733336),
-    onPrimaryContainer = Color(0xFFFFDAD9),
-    secondary = Color(0xFFE6BDBC),
-    onSecondary = Color(0xFF44292A),
-    secondaryContainer = Color(0xFF5D3F3F),
-    onSecondaryContainer = Color(0xFFFFDAD9),
-    tertiary = Color(0xFFE5C18D),
-    onTertiary = Color(0xFF422C05),
-    tertiaryContainer = Color(0xFF5B421A),
-    onTertiaryContainer = Color(0xFFFFDDAF),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    surface = Color(0xFF1A1111),
-    surfaceContainerLowest = Color(0xFF140C0C),
-    surfaceContainerLow = Color(0xFF221919),
-    surfaceContainer = Color(0xFF271D1D),
-    surfaceContainerHigh = Color(0xFF322827),
-    surfaceContainerHighest = Color(0xFF3D3232),
-    onSurface = Color(0xFFF0DEDE),
-    onSurfaceVariant = Color(0xFFD7C1C1),
-    outline = Color(0xFFA08C8C),
-    outlineVariant = Color(0xFF524343),
-)
-
-private val CrimsonLight = lightColorScheme(
-    primary = Color(0xFF8F4A4C),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFDAD9),
-    onPrimaryContainer = Color(0xFF733336),
-    secondary = Color(0xFF775656),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFFFDAD9),
-    onSecondaryContainer = Color(0xFF5D3F3F),
-    tertiary = Color(0xFF755A2F),
+// Neo-Geo Navy
+private val NeoGeoNavyScheme = darkColorScheme(
+    primary = Color(0xFFFFBE0B),
+    onPrimary = Color(0xFF1C1400),
+    primaryContainer = Color(0xFF4A3806),
+    onPrimaryContainer = Color(0xFFFFEDB3),
+    secondary = Color(0xFFC2CFEE),
+    onSecondary = Color(0xFF141E40),
+    secondaryContainer = Color(0xFF243469),
+    onSecondaryContainer = Color(0xFFFFF4E6),
+    tertiary = Color(0xFFFF006E),
     onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFFDDAF),
-    onTertiaryContainer = Color(0xFF5B421A),
-    error = Color(0xFFBA1A1A),
+    tertiaryContainer = Color(0xFF4D0827),
+    onTertiaryContainer = Color(0xFFFFCCE1),
+    error = Color(0xFFFF5C8A),
+    onError = Color(0xFF2E0411),
+    errorContainer = Color(0xFF4D0F22),
+    onErrorContainer = Color(0xFFFFD4DF),
+    surface = Color(0xFF111936),
+    surfaceContainerLowest = Color(0xFF0A0F22),
+    surfaceContainerLow = Color(0xFF152045),
+    surfaceContainer = Color(0xFF1A2650),
+    surfaceContainerHigh = Color(0xFF233266),
+    surfaceContainerHighest = Color(0xFF2C3E7D),
+    onSurface = Color(0xFFFFF4E6),
+    onSurfaceVariant = Color(0xFFA1B2DB),
+    outline = Color(0xFF566EB8),
+    outlineVariant = Color(0xFF3B4F8F),
+)
+
+// Famicom Cream (Light)
+private val FamicomCreamScheme = lightColorScheme(
+    primary = Color(0xFFC92A2A),
+    onPrimary = Color(0xFFFFF9EF),
+    primaryContainer = Color(0xFFF7D6D6),
+    onPrimaryContainer = Color(0xFF541111),
+    secondary = Color(0xFF4A4038),
+    onSecondary = Color(0xFFFFF9EF),
+    secondaryContainer = Color(0xFFDFD0B9),
+    onSecondaryContainer = Color(0xFF1F1A17),
+    tertiary = Color(0xFF1F7A7A),
+    onTertiary = Color(0xFFFFF9EF),
+    tertiaryContainer = Color(0xFFCFE8E8),
+    onTertiaryContainer = Color(0xFF0E3C3C),
+    error = Color(0xFFB3261E),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF93000A),
-    surface = Color(0xFFFFF8F7),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFFF0F0),
-    surfaceContainer = Color(0xFFFCEAE9),
-    surfaceContainerHigh = Color(0xFFF6E4E3),
-    surfaceContainerHighest = Color(0xFFF0DEDE),
-    onSurface = Color(0xFF221919),
-    onSurfaceVariant = Color(0xFF524343),
-    outline = Color(0xFF857372),
-    outlineVariant = Color(0xFFD7C1C1),
-)
-
-private val SageDark = darkColorScheme(
-    primary = Color(0xFFA9D291),
-    onPrimary = Color(0xFF173807),
-    primaryContainer = Color(0xFF2D4F1C),
-    onPrimaryContainer = Color(0xFFC5EFAB),
-    secondary = Color(0xFFBDCBB0),
-    onSecondary = Color(0xFF283420),
-    secondaryContainer = Color(0xFF3E4A35),
-    onSecondaryContainer = Color(0xFFD8E7CB),
-    tertiary = Color(0xFFA0CFD0),
-    onTertiary = Color(0xFF003738),
-    tertiaryContainer = Color(0xFF1E4E4F),
-    onTertiaryContainer = Color(0xFFBBEBEC),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    surface = Color(0xFF11140F),
-    surfaceContainerLowest = Color(0xFF0C0F0A),
-    surfaceContainerLow = Color(0xFF191D16),
-    surfaceContainer = Color(0xFF1D211A),
-    surfaceContainerHigh = Color(0xFF282B24),
-    surfaceContainerHighest = Color(0xFF32362F),
-    onSurface = Color(0xFFE1E4D9),
-    onSurfaceVariant = Color(0xFFC3C8BB),
-    outline = Color(0xFF8D9286),
-    outlineVariant = Color(0xFF43483E),
-)
-
-private val SageLight = lightColorScheme(
-    primary = Color(0xFF446732),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFC5EFAB),
-    onPrimaryContainer = Color(0xFF2D4F1C),
-    secondary = Color(0xFF55624C),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD8E7CB),
-    onSecondaryContainer = Color(0xFF3E4A35),
-    tertiary = Color(0xFF386666),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFBBEBEC),
-    onTertiaryContainer = Color(0xFF1E4E4F),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF93000A),
-    surface = Color(0xFFF8FAF0),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF2F5EA),
-    surfaceContainer = Color(0xFFEDEFE5),
-    surfaceContainerHigh = Color(0xFFE7E9DF),
-    surfaceContainerHighest = Color(0xFFE1E4D9),
-    onSurface = Color(0xFF191D16),
-    onSurfaceVariant = Color(0xFF43483E),
-    outline = Color(0xFF74796D),
-    outlineVariant = Color(0xFFC3C8BB),
-)
-
-private val AmberDark = darkColorScheme(
-    primary = Color(0xFFEDC06C),
-    onPrimary = Color(0xFF412D00),
-    primaryContainer = Color(0xFF5E4200),
-    onPrimaryContainer = Color(0xFFFFDEA7),
-    secondary = Color(0xFFDAC4A0),
-    onSecondary = Color(0xFF3C2E15),
-    secondaryContainer = Color(0xFF54452A),
-    onSecondaryContainer = Color(0xFFF7DFBB),
-    tertiary = Color(0xFFB3CEA6),
-    onTertiary = Color(0xFF203619),
-    tertiaryContainer = Color(0xFF354D2E),
-    onTertiaryContainer = Color(0xFFCFEBC1),
-    error = Color(0xFFFFB4AB),
-    onError = Color(0xFF690005),
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
-    surface = Color(0xFF17130B),
-    surfaceContainerLowest = Color(0xFF120E07),
-    surfaceContainerLow = Color(0xFF201B13),
-    surfaceContainer = Color(0xFF241F17),
-    surfaceContainerHigh = Color(0xFF2F2921),
-    surfaceContainerHighest = Color(0xFF3A342B),
-    onSurface = Color(0xFFECE1D4),
-    onSurfaceVariant = Color(0xFFD1C5B4),
-    outline = Color(0xFF9A8F80),
-    outlineVariant = Color(0xFF4E4639),
-)
-
-private val AmberLight = lightColorScheme(
-    primary = Color(0xFF7A580C),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFFFDEA7),
-    onPrimaryContainer = Color(0xFF5E4200),
-    secondary = Color(0xFF6D5C3F),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFF7DFBB),
-    onSecondaryContainer = Color(0xFF54452A),
-    tertiary = Color(0xFF4D6544),
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFCFEBC1),
-    onTertiaryContainer = Color(0xFF354D2E),
-    error = Color(0xFFBA1A1A),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFFDAD6),
-    onErrorContainer = Color(0xFF93000A),
-    surface = Color(0xFFFFF8F3),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFFDF2E5),
-    surfaceContainer = Color(0xFFF7ECDF),
-    surfaceContainerHigh = Color(0xFFF1E7D9),
-    surfaceContainerHighest = Color(0xFFECE1D4),
-    onSurface = Color(0xFF201B13),
-    onSurfaceVariant = Color(0xFF4E4639),
-    outline = Color(0xFF807667),
-    outlineVariant = Color(0xFFD1C5B4),
+    errorContainer = Color(0xFFF9DEDC),
+    onErrorContainer = Color(0xFF410E0B),
+    surface = Color(0xFFF2E9DB),
+    surfaceContainerLowest = Color(0xFFFFF9EF),
+    surfaceContainerLow = Color(0xFFECE0CE),
+    surfaceContainer = Color(0xFFE6D9C5),
+    surfaceContainerHigh = Color(0xFFDFD0B9),
+    surfaceContainerHighest = Color(0xFFD5C4AA),
+    onSurface = Color(0xFF1F1A17),
+    onSurfaceVariant = Color(0xFF665A4F),
+    outline = Color(0xFF8B7B6A),
+    outlineVariant = Color(0xFFB9AA96),
 )
 
 // Single cohesive font: Jersey 20 (SIL OFL) bundled in res/font/jersey_20.ttf.
@@ -336,12 +168,20 @@ val JerseyFont = FontFamily(
 private val NoFontPadding = PlatformTextStyle(includeFontPadding = false)
 
 private val WordDuelTypography = Typography(
+    displayLarge = TextStyle(
+        fontFamily = JerseyFont,
+        fontSize = 54.sp,
+        lineHeight = 56.sp,
+        fontWeight = FontWeight.Normal,
+        letterSpacing = 3.sp,
+        platformStyle = NoFontPadding,
+    ),
     displaySmall = TextStyle(
         fontFamily = JerseyFont,
-        fontSize = 42.sp,
+        fontSize = 44.sp,
         lineHeight = 46.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 1.sp,
+        letterSpacing = 2.sp,
         platformStyle = NoFontPadding,
     ),
     headlineLarge = TextStyle(
@@ -349,7 +189,7 @@ private val WordDuelTypography = Typography(
         fontSize = 36.sp,
         lineHeight = 40.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.5.sp,
+        letterSpacing = 1.sp,
         platformStyle = NoFontPadding,
     ),
     headlineMedium = TextStyle(
@@ -357,7 +197,7 @@ private val WordDuelTypography = Typography(
         fontSize = 30.sp,
         lineHeight = 34.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.3.sp,
+        letterSpacing = 0.6.sp,
         platformStyle = NoFontPadding,
     ),
     headlineSmall = TextStyle(
@@ -365,7 +205,7 @@ private val WordDuelTypography = Typography(
         fontSize = 26.sp,
         lineHeight = 30.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.3.sp,
+        letterSpacing = 0.5.sp,
         platformStyle = NoFontPadding,
     ),
     titleLarge = TextStyle(
@@ -373,7 +213,7 @@ private val WordDuelTypography = Typography(
         fontSize = 24.sp,
         lineHeight = 26.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.4.sp,
+        letterSpacing = 0.8.sp,
         platformStyle = NoFontPadding,
     ),
     titleMedium = TextStyle(
@@ -381,7 +221,7 @@ private val WordDuelTypography = Typography(
         fontSize = 20.sp,
         lineHeight = 24.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.3.sp,
+        letterSpacing = 0.6.sp,
         platformStyle = NoFontPadding,
     ),
     titleSmall = TextStyle(
@@ -389,6 +229,7 @@ private val WordDuelTypography = Typography(
         fontSize = 18.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.Normal,
+        letterSpacing = 0.4.sp,
         platformStyle = NoFontPadding,
     ),
     bodyLarge = TextStyle(
@@ -417,7 +258,7 @@ private val WordDuelTypography = Typography(
         fontSize = 16.sp,
         lineHeight = 20.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.4.sp,
+        letterSpacing = 0.6.sp,
         platformStyle = NoFontPadding,
     ),
     labelMedium = TextStyle(
@@ -425,7 +266,7 @@ private val WordDuelTypography = Typography(
         fontSize = 14.sp,
         lineHeight = 18.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.5.sp,
+        letterSpacing = 0.8.sp,
         platformStyle = NoFontPadding,
     ),
     labelSmall = TextStyle(
@@ -433,7 +274,7 @@ private val WordDuelTypography = Typography(
         fontSize = 13.sp,
         lineHeight = 16.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.5.sp,
+        letterSpacing = 0.8.sp,
         platformStyle = NoFontPadding,
     ),
 )
@@ -444,21 +285,15 @@ fun WordDuelTheme(
     themeSeed: ThemeSeed,
     content: @Composable () -> Unit,
 ) {
-    val isDark = darkModeOverride ?: isSystemInDarkTheme()
-    val context = LocalContext.current
-
     val targetScheme: ColorScheme = when {
-        themeSeed == ThemeSeed.DYNAMIC && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (isDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        themeSeed == ThemeSeed.TEAL -> if (isDark) TealDark else TealLight
-        themeSeed == ThemeSeed.CRIMSON -> if (isDark) CrimsonDark else CrimsonLight
-        themeSeed == ThemeSeed.SAGE -> if (isDark) SageDark else SageLight
-        themeSeed == ThemeSeed.AMBER -> if (isDark) AmberDark else AmberLight
-        else -> if (isDark) IndigoDark else IndigoLight
+        darkModeOverride == false -> FamicomCreamScheme
+        themeSeed == ThemeSeed.TEAL -> NamcoBlackScheme
+        themeSeed == ThemeSeed.INDIGO -> NeoGeoNavyScheme
+        themeSeed == ThemeSeed.CRIMSON -> FamicomCreamScheme
+        else -> Cabinet88Scheme
     }
 
-    val anim = tween<Color>(durationMillis = 280)
+    val anim = tween<Color>(durationMillis = 220)
     val animatedScheme = targetScheme.copy(
         primary = animateColorAsState(targetScheme.primary, anim, label = "primary").value,
         onPrimary = animateColorAsState(targetScheme.onPrimary, anim, label = "onPrimary").value,
@@ -489,11 +324,25 @@ fun WordDuelTheme(
     )
 }
 
-/** Clean quiet grid backdrop matching apps/web (no heavy neon aura soup or scanlines). */
+/** Open coin-op drifting starfield matching .wd-starfield in apps/web. */
 @Composable
 fun WordDuelAmbientBackdrop(content: @Composable () -> Unit) {
     val surface = MaterialTheme.colorScheme.surface
-    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.045f)
+    val starWhite = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.34f)
+    val starPrimary = MaterialTheme.colorScheme.primary.copy(alpha = 0.42f)
+    val starGo = WordDuelGo.copy(alpha = 0.38f)
+    val starTertiary = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.36f)
+
+    val driftTransition = rememberInfiniteTransition(label = "starDrift")
+    val drift by driftTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 20000, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "starProgress",
+    )
 
     Box(
         modifier = Modifier
@@ -501,28 +350,44 @@ fun WordDuelAmbientBackdrop(content: @Composable () -> Unit) {
             .background(surface),
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            val step = 32.dp.toPx()
-            var x = 0f
-            while (x <= size.width) {
-                drawLine(
-                    color = gridColor,
-                    start = Offset(x, 0f),
-                    end = Offset(x, size.height),
-                    strokeWidth = 1f,
+            val w = size.width
+            val h = size.height
+            val colors = listOf(starWhite, starPrimary, starGo, starTertiary)
+            for (i in 0 until 32) {
+                val fx = ((i * 37 + 11) % 97) / 97f
+                val fyBase = ((i * 53 + 17) % 100) / 100f
+                val speed = 1f + (i % 3) * 0.4f
+                val fy = (fyBase + drift * speed) % 1f
+                val radius = if (i % 4 == 0) 2.2f else 1.5f
+                drawCircle(
+                    color = colors[i % colors.size],
+                    radius = radius,
+                    center = Offset(w * fx, h * fy),
                 )
-                x += step
-            }
-            var y = 0f
-            while (y <= size.height) {
-                drawLine(
-                    color = gridColor,
-                    start = Offset(0f, y),
-                    end = Offset(size.width, y),
-                    strokeWidth = 1f,
-                )
-                y += step
             }
         }
         content()
+    }
+}
+
+/** Solid arcade checker stripe separating the top HUD from the open playfield. */
+@Composable
+fun CheckerStripe(modifier: Modifier = Modifier) {
+    val color = MaterialTheme.colorScheme.primary.copy(alpha = 0.38f)
+    Canvas(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(6.dp),
+    ) {
+        val block = 12.dp.toPx()
+        var x = 0f
+        while (x < size.width) {
+            drawRect(
+                color = color,
+                topLeft = Offset(x, 0f),
+                size = Size(block, size.height),
+            )
+            x += block * 2f
+        }
     }
 }

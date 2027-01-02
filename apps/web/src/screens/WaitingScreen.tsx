@@ -40,7 +40,7 @@ export function WaitingScreen({
         });
         return;
       } catch {
-        // user cancelled or unsupported
+        // cancelled
       }
     }
     try {
@@ -53,95 +53,80 @@ export function WaitingScreen({
   };
 
   return (
-    <div className="animate-fade-up mx-auto w-full max-w-lg">
+    <div className="animate-fade-up mx-auto w-full max-w-md space-y-6 text-center">
       <div
-        className="wd-arcade-panel p-6 text-center sm:p-8"
-        style={{
-          backgroundColor: 'var(--md-surface-container)',
-          border: '2px solid var(--md-outline-variant)',
-        }}
+        className="animate-arc-blink text-sm tracking-[0.28em] uppercase"
+        style={{ color: 'var(--wd-hi)' }}
       >
-        <span
-          className="inline-flex items-center gap-2 rounded-md px-3 py-1 text-sm tracking-wider uppercase"
-          style={{
-            backgroundColor: 'var(--md-secondary-container)',
-            color: 'var(--md-on-secondary-container)',
-            border: '1px solid var(--md-outline-variant)',
-          }}
-        >
-          <span
-            className="animate-arcade-blink h-2 w-2 rounded-xs"
-            style={{ backgroundColor: 'var(--wd-warn)' }}
-          />
-          <span>
-            Waiting for opponent
-            <span className="wd-dots" />
-          </span>
-        </span>
+        Waiting for opponent
+        <span className="wd-dots" />
+      </div>
 
-        <p
-          className="mt-6 text-sm tracking-widest uppercase"
+      <div>
+        <div
+          className="text-xs tracking-[0.25em] uppercase"
           style={{ color: 'var(--md-on-surface-variant)' }}
         >
           Room Code
-        </p>
-
+        </div>
         <div
-          className="wd-arcade-panel mx-auto mt-2 inline-block px-7 py-3 text-5xl tracking-[0.22em] select-all sm:text-6xl"
+          className="mt-2 select-all text-6xl leading-none tracking-[0.24em] sm:text-7xl"
           style={{
-            color: 'var(--wd-warn)',
-            backgroundColor: 'var(--md-surface-container-highest)',
-            border: '2px solid var(--md-primary)',
+            color: 'var(--md-primary)',
+            textShadow: '0 4px 0 var(--md-tertiary)',
           }}
         >
           {roomCode}
         </div>
+      </div>
 
-        <p className="mt-4 text-base" style={{ color: 'var(--md-on-surface-variant)' }}>
-          {mode === 'elimination' ? 'Elimination' : 'Penalty (−3 pts)'} •{' '}
-          {turnSeconds > 0 ? `${turnSeconds}s turn` : 'No timer'} •{' '}
-          {gameDuration > 0 ? `${Math.round(gameDuration / 60)}m match` : 'Unlimited'}
-        </p>
+      <p
+        className="text-sm tracking-wider uppercase"
+        style={{ color: 'var(--md-on-surface-variant)' }}
+      >
+        {mode === 'elimination' ? 'Elimination' : 'Penalty (−3)'} •{' '}
+        {turnSeconds > 0 ? `${turnSeconds}s turn` : 'No timer'} •{' '}
+        {gameDuration > 0 ? `${Math.round(gameDuration / 60)}m match` : 'Unlimited'}
+      </p>
 
-        <div className="mt-6 flex flex-wrap justify-center gap-3">
-          <button
-            type="button"
-            onClick={() => void handleCopyCode()}
-            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-base tracking-wide uppercase"
-            style={{
-              backgroundColor: 'var(--md-primary)',
-              color: 'var(--md-on-primary)',
-            }}
-          >
-            {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
-            {copied ? 'Copied' : 'Copy Code'}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => void handleShareInvite()}
-            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-2 px-5 py-2.5 text-base tracking-wide uppercase"
-            style={{
-              backgroundColor: 'var(--md-secondary-container)',
-              color: 'var(--md-on-secondary-container)',
-              border: '2px solid var(--md-outline-variant)',
-            }}
-          >
-            <Share2 className="h-4 w-4" />
-            Share Link
-          </button>
-        </div>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <button
+          type="button"
+          onClick={() => void handleCopyCode()}
+          className="wd-arc-btn inline-flex flex-1 cursor-pointer items-center justify-center gap-2 py-3 text-base tracking-wider uppercase"
+          style={{
+            backgroundColor: 'var(--md-primary)',
+            color: 'var(--md-on-primary)',
+          }}
+        >
+          {copied ? <Check className="h-4 w-4" /> : <Copy className="h-4 w-4" />}
+          {copied ? 'Copied' : 'Copy Code'}
+        </button>
 
         <button
           type="button"
-          onClick={onCancel}
-          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 px-3 py-1.5 text-sm uppercase opacity-75 hover:opacity-100"
-          style={{ color: 'var(--md-on-surface-variant)' }}
+          onClick={() => void handleShareInvite()}
+          className="wd-arc-btn inline-flex flex-1 cursor-pointer items-center justify-center gap-2 py-3 text-base tracking-wider uppercase"
+          style={{
+            backgroundColor: 'var(--md-surface-container-highest)',
+            color: 'var(--md-on-surface)',
+            border: '2px solid var(--md-outline-variant)',
+          }}
         >
-          <X className="h-4 w-4" />
-          Cancel
+          <Share2 className="h-4 w-4" />
+          Share Link
         </button>
       </div>
+
+      <button
+        type="button"
+        onClick={onCancel}
+        className="inline-flex cursor-pointer items-center gap-1.5 text-sm uppercase opacity-75 hover:opacity-100"
+        style={{ color: 'var(--md-on-surface-variant)' }}
+      >
+        <X className="h-4 w-4" />
+        Cancel
+      </button>
     </div>
   );
 }

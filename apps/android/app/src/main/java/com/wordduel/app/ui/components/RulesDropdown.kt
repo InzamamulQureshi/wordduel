@@ -1,223 +1,155 @@
 package com.wordduel.app.ui.components
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.ExpandMore
-import androidx.compose.material.icons.rounded.MenuBook
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.wordduel.app.ui.theme.WordDuelGo
+import com.wordduel.app.ui.theme.WordDuelWarn
 
+/** Dedicated unboxed Coin-Op Attract HOW TO PLAY screen (solid dividers, zero dashed lines). */
 @Composable
-fun RulesDropdown(modifier: Modifier = Modifier) {
-    var expanded by remember { mutableStateOf(false) }
-    val rotation by animateFloatAsState(
-        targetValue = if (expanded) 180f else 0f,
-        animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
-        label = "rulesChevron",
-    )
-
-    Card(
-        modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-        ),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+fun RulesView(onBack: () -> Unit) {
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(18.dp),
     ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { expanded = !expanded }
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(14.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    modifier = Modifier.size(38.dp),
-                ) {
-                    Box(contentAlignment = Alignment.Center) {
-                        Icon(
-                            imageVector = Icons.Rounded.MenuBook,
-                            contentDescription = null,
-                            modifier = Modifier.size(19.dp),
-                        )
-                    }
-                }
+        Text(
+            text = "HOW TO PLAY",
+            style = MaterialTheme.typography.headlineLarge.copy(
+                shadow = Shadow(
+                    color = MaterialTheme.colorScheme.tertiary,
+                    offset = Offset(0f, 6f),
+                    blurRadius = 0f,
+                ),
+            ),
+            color = MaterialTheme.colorScheme.primary,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = "Rules",
-                        style = MaterialTheme.typography.titleSmall,
-                    )
-                    Text(
-                        text = "Word chain, scoring & timers",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                Icon(
-                    imageVector = Icons.Rounded.ExpandMore,
-                    contentDescription = if (expanded) "Collapse rules" else "Expand rules",
-                    modifier = Modifier.rotate(rotation),
-                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-
-            AnimatedVisibility(
-                visible = expanded,
-                enter = expandVertically(spring(stiffness = Spring.StiffnessMediumLow)) + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp),
-                ) {
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-
-                    RuleSection(
-                        title = "1. Chain Basics",
-                        bullets = listOf(
-                            "Open with any real English word (2+ letters, A–Z only).",
-                            "Each word starts with the last letter of the previous one: tiger -> rabbit -> thorn -> night",
-                            "No repeated words in the same match.",
-                        ),
-                    )
-
-                    RuleSection(
-                        title = "2. Mistakes & Timers",
-                        bullets = listOf(
-                            "A mistake occurs on a wrong starting letter, repeated word, unrecognized word, or turn timeout.",
-                            "Elimination Mode: 1 mistake ends the match immediately.",
-                            "Penalty Mode: Deducts 3 points (floored at 0) and passes the turn.",
-                            "Match Clock (Multiplayer): Highest score when time ends wins; ties draw.",
-                        ),
-                    )
-
-                    // 2x2 Scoring Tier Grid matching apps/web LobbyScreen
-                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(
-                            text = "3. SCORING FORMULA",
-                            style = MaterialTheme.typography.labelMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
-                        )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            ScoreTierTile("2–4 letters", "1 pt", Modifier.weight(1f))
-                            ScoreTierTile("5 letters", "3 pts (+1)", Modifier.weight(1f))
-                        }
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            ScoreTierTile("6 letters", "4 pts (+1)", Modifier.weight(1f))
-                            ScoreTierTile("7+ letters", "(len−3)+3", Modifier.weight(1f))
-                        }
-                    }
-
-                    RuleSection(
-                        title = "4. Match Controls",
-                        bullets = listOf(
-                            "Mutual end game settles by current score.",
-                            "Rematch stays inside the same room.",
-                            "Seat held for 25 seconds on brief disconnects.",
-                        ),
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun ScoreTierTile(
-    lengthLabel: String,
-    pointsLabel: String,
-    modifier: Modifier = Modifier,
-) {
-    Surface(
-        modifier = modifier,
-        shape = RoundedCornerShape(14.dp),
-        color = MaterialTheme.colorScheme.surfaceContainer,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = lengthLabel,
-                style = MaterialTheme.typography.bodySmall,
-                fontWeight = FontWeight.SemiBold,
+                text = "1. WORD CHAIN",
+                style = MaterialTheme.typography.titleMedium,
+                color = WordDuelWarn,
+            )
+            Text(
+                text = "Open with any real English word (2+ letters, A-Z only). Every next word must start with the previous word's last letter.",
+                style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
-                text = pointsLabel,
-                style = MaterialTheme.typography.labelSmall,
+                text = "tiger -> rabbit -> thorn -> night",
+                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.primary,
             )
-        }
-    }
-}
-
-@Composable
-private fun RuleSection(title: String, bullets: List<String>) {
-    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(
-            text = title.uppercase(),
-            style = MaterialTheme.typography.labelMedium,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-        )
-        bullets.forEach { bullet ->
             Text(
-                text = "• $bullet",
+                text = "No repeated words within the same match.",
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+
+        HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "2. MODES & MISTAKES",
+                style = MaterialTheme.typography.titleMedium,
+                color = WordDuelWarn,
+            )
+            Text(
+                text = "Wrong start letter, repeat word, unknown word, or timeout counts as a mistake.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            Text(
+                text = "ELIMINATION: 1 mistake ends the match.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.tertiary,
+            )
+            Text(
+                text = "PENALTY: -3 pts (min 0) and passes the turn.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = WordDuelGo,
+            )
+            Text(
+                text = "Match clock: highest score when time ends wins (ties draw).",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        HorizontalDivider(thickness = 2.dp, color = MaterialTheme.colorScheme.outlineVariant)
+
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "3. SCORING",
+                style = MaterialTheme.typography.titleMedium,
+                color = WordDuelWarn,
+            )
+            listOf(
+                "2-4 LETTERS" to "1 PT",
+                "5 LETTERS" to "3 PTS (+1)",
+                "6 LETTERS" to "4 PTS (+1)",
+                "7+ LETTERS" to "(LEN-3) + 3",
+            ).forEach { (len, pts) ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 2.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(text = len, style = MaterialTheme.typography.bodyMedium)
+                    Text(text = pts, style = MaterialTheme.typography.bodyMedium, color = WordDuelGo)
+                }
+                HorizontalDivider(thickness = 1.dp, color = MaterialTheme.colorScheme.outlineVariant)
+            }
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "4. MATCH CONTROLS",
+                style = MaterialTheme.typography.titleMedium,
+                color = WordDuelWarn,
+            )
+            Text(
+                text = "Mutual end game settles by current score • Rematch stays inside the same room • Seat held for 25s if your connection drops briefly.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+
+        Spacer(Modifier.height(4.dp))
+
+        Button(
+            onClick = onBack,
+            shape = RoundedCornerShape(4.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(48.dp),
+        ) {
+            Text(text = "BACK TO MENU", style = MaterialTheme.typography.titleSmall)
         }
     }
 }
