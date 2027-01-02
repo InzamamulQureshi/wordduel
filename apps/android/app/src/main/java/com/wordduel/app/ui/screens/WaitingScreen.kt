@@ -58,7 +58,9 @@ import androidx.compose.ui.unit.sp
 import com.wordduel.app.data.GameMode
 import com.wordduel.app.ui.components.AnimatedWaitingDots
 import com.wordduel.app.ui.components.PulsingDot
+import com.wordduel.app.ui.components.arcadeBlink
 import com.wordduel.app.ui.components.pressScale
+import com.wordduel.app.ui.theme.WordDuelWarn
 import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -82,9 +84,9 @@ fun WaitingScreen(
     }
 
     Card(
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(18.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(2.dp, MaterialTheme.colorScheme.outlineVariant),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -104,12 +106,13 @@ fun WaitingScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     PulsingDot(
-                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        color = WordDuelWarn,
                         size = 8.dp,
+                        modifier = Modifier.arcadeBlink(),
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(
-                            text = "WAITING FOR OPPONENT",
+                            text = "WAITING FOR PLAYER 2",
                             style = MaterialTheme.typography.labelMedium,
                             fontWeight = FontWeight.Bold,
                         )

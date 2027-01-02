@@ -39,15 +39,23 @@ export function GameScreen({
   const inputRef = useRef<HTMLInputElement>(null);
   const lastTickSecRef = useRef<number | null>(null);
   const lastWordCountRef = useRef<number>(state.wordLog.length);
+  const flashTimerRef = useRef<number | null>(null);
+  const burstTimerRef = useRef<number | null>(null);
 
   const isMyTurn = state.isSolo || state.currentPlayer === state.myPlayerId;
 
-  // High-frequency tick for smooth progress bars synced to server timestamps
+  // High-frequency tick for smooth segmented arcade progress bars
   useEffect(() => {
     if (!state.turnEndsAt && !state.gameEndsAt) return;
     const id = window.setInterval(() => setNow(Date.now()), 100);
     return () => window.clearInterval(id);
   }, [state.turnEndsAt, state.gameEndsAt]);
+
+  // Reset low-time tick tracker on every new turn timer
+  useEffect(() => {
+    void state.turnEndsAt;
+    lastTickSecRef.current = null;
+  }, [state.turnEndsAt]);
 
   // Focus input when turn activates or solo round advances
   useEffect(() => {
@@ -61,33 +69,43 @@ export function GameScreen({
   useEffect(() => {
     if (!state.wordError && !state.penaltyFlash) return;
     setShaking(true);
-    const id = window.setTimeout(() => setShaking(false), 380);
+    const id = window.setTimeout(() => setShaking(false), 360);
     return () => window.clearTimeout(id);
   }, [state.wordError, state.penaltyFlash]);
 
-  // Celebrate newly accepted word with green flash + floating +pts burst
+  // Clean up burst/flash timeouts on unmount only (fixes bug where async definition updates cleared timers)
   useEffect(() => {
-    if (state.wordLog.length > lastWordCountRef.current) {
-      const latest = state.wordLog[state.wordLog.length - 1];
-      if (latest) {
-        const tag =
-          latest.pts >= 7 ? 'HUGE!' : latest.pts >= 4 ? 'NICE!' : latest.pts >= 3 ? 'GOOD!' : '';
-        setScoreBurst({
-          id: Date.now(),
-          label: `+${latest.pts}${tag ? ` ${tag}` : ''}`,
-        });
-        setAcceptFlash(true);
-        const fId = window.setTimeout(() => setAcceptFlash(false), 540);
-        const bId = window.setTimeout(() => setScoreBurst(null), 1080);
-        lastWordCountRef.current = state.wordLog.length;
-        return () => {
-          window.clearTimeout(fId);
-          window.clearTimeout(bId);
-        };
-      }
+    return () => {
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      if (burstTimerRef.current !== null) window.clearTimeout(burstTimerRef.current);
+    };
+  }, []);
+
+  // Celebrate newly accepted word using wordLog.length so definition updates never cancel timers
+  const wordCount = state.wordLog.length;
+  const latestEntry = wordCount > 0 ? state.wordLog[wordCount - 1] : undefined;
+  useEffect(() => {
+    if (wordCount > lastWordCountRef.current && latestEntry) {
+      const tag =
+        latestEntry.pts >= 7
+          ? 'HUGE!'
+          : latestEntry.pts >= 4
+            ? 'NICE!'
+            : latestEntry.pts >= 3
+              ? 'GOOD!'
+              : '';
+      setScoreBurst({
+        id: Date.now(),
+        label: `+${latestEntry.pts}${tag ? ` ${tag}` : ''}`,
+      });
+      setAcceptFlash(true);
+      if (flashTimerRef.current !== null) window.clearTimeout(flashTimerRef.current);
+      if (burstTimerRef.current !== null) window.clearTimeout(burstTimerRef.current);
+      flashTimerRef.current = window.setTimeout(() => setAcceptFlash(false), 540);
+      burstTimerRef.current = window.setTimeout(() => setScoreBurst(null), 1080);
     }
-    lastWordCountRef.current = state.wordLog.length;
-  }, [state.wordLog]);
+    lastWordCountRef.current = wordCount;
+  }, [wordCount, latestEntry]);
 
   // Auto-hide penalty flash
   useEffect(() => {
@@ -103,11 +121,10 @@ export function GameScreen({
       ? Math.min(100, Math.max(0, (turnRemainingMs / (state.turnSeconds * 1000)) * 100))
       : 100;
 
-  // Classic arcade Green -> Amber -> Red turn timer color shift
   const timerColor =
     turnPct > 50 ? 'var(--wd-go)' : turnPct > 25 ? 'var(--wd-warn)' : 'var(--wd-danger)';
 
-  // Subtle tick sound in last 5 seconds of your turn
+  // Crisp chiptune tick in last 5 seconds of your turn
   useEffect(() => {
     if (!isMyTurn || state.turnSeconds <= 0 || !state.turnEndsAt) return;
     if (
@@ -140,8 +157,11 @@ export function GameScreen({
     e.preventDefault();
     if (!isMyTurn) return;
     const trimmed = word.trim().toLowerCase();
+    // Do NOT accidentally pop up Give Up dialog on empty Enter/GO tap
     if (!trimmed) {
-      setConfirmGiveUp(true);
+      setShaking(true);
+      window.setTimeout(() => setShaking(false), 320);
+      inputRef.current?.focus();
       return;
     }
     onSubmitWord(trimmed);
@@ -149,18 +169,18 @@ export function GameScreen({
   };
 
   return (
-    <div className="animate-fade-up grid grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start">
-      <div className="relative space-y-3.5 lg:col-span-7">
-        {/* Match Clock (classic amber accent bar) */}
+    <div className="animate-fade-up grid w-full grid-cols-1 gap-4 lg:grid-cols-12 lg:items-start lg:gap-5">
+      <div className="relative space-y-3.5 lg:col-span-7 xl:col-span-8">
+        {/* Match Clock */}
         {!state.isSolo && state.gameEndsAt && (
           <div
-            className="rounded-2xl px-4 py-2.5"
+            className="wd-arcade-panel px-4 py-2.5"
             style={{
               backgroundColor: 'var(--md-surface-container)',
-              border: '1px solid var(--md-outline-variant)',
+              border: '2px solid var(--md-outline-variant)',
             }}
           >
-            <div className="mb-1.5 flex items-center justify-between text-xs font-semibold">
+            <div className="mb-1.5 flex items-center justify-between text-xs font-bold uppercase tracking-wider">
               <span
                 className="inline-flex items-center gap-1.5"
                 style={{ color: 'var(--md-on-surface-variant)' }}
@@ -173,11 +193,11 @@ export function GameScreen({
               </span>
             </div>
             <div
-              className="h-1.5 w-full overflow-hidden rounded-full"
+              className="wd-arcade-bar h-2.5 w-full overflow-hidden rounded-md"
               style={{ backgroundColor: 'var(--md-surface-container-highest)' }}
             >
               <div
-                className="h-full rounded-full transition-all duration-100"
+                className="h-full transition-all duration-100"
                 style={{
                   width: `${gamePct}%`,
                   backgroundColor: 'var(--wd-warn)',
@@ -188,27 +208,27 @@ export function GameScreen({
           </div>
         )}
 
-        {/* Turn Timer (vivid Green -> Amber -> Red with glow) */}
+        {/* Turn Timer — segmented retro arcade energy bar */}
         {state.turnSeconds > 0 && (
           <div
-            className="rounded-2xl px-4 py-3"
+            className="wd-arcade-panel px-4 py-3"
             style={{
               backgroundColor: 'var(--md-surface-container)',
               border: isLowTurn
-                ? '1px solid color-mix(in srgb, var(--wd-danger) 65%, transparent)'
-                : '1px solid var(--md-outline-variant)',
-              transition: 'border-color 240ms ease',
+                ? '2px solid var(--wd-danger)'
+                : '2px solid var(--md-outline-variant)',
+              transition: 'border-color 200ms ease',
             }}
           >
             <div className="mb-1.5 flex items-baseline justify-between">
               <span
-                className="text-xs font-bold tracking-wider uppercase"
-                style={{ color: 'var(--md-on-surface-variant)' }}
+                className="text-xs font-bold tracking-widest uppercase"
+                style={{ color: isLowTurn ? 'var(--wd-danger)' : 'var(--md-on-surface-variant)' }}
               >
                 Turn Timer
               </span>
               <span
-                className={`font-mono-code text-lg font-extrabold ${isLowTurn ? 'animate-pulse-soft' : ''}`}
+                className={`font-mono-code text-xl font-bold ${isLowTurn ? 'animate-pulse-soft' : ''}`}
                 style={{
                   color: timerColor,
                   textShadow: `0 0 12px color-mix(in srgb, ${timerColor} 55%, transparent)`,
@@ -218,48 +238,49 @@ export function GameScreen({
               </span>
             </div>
             <div
-              className="h-2.5 w-full overflow-hidden rounded-full"
+              className="wd-arcade-bar h-3.5 w-full overflow-hidden rounded-md"
               style={{ backgroundColor: 'var(--md-surface-container-highest)' }}
             >
               <div
-                className="h-full rounded-full transition-all duration-100"
+                className="h-full transition-all duration-100"
                 style={{
                   width: `${turnPct}%`,
                   backgroundColor: timerColor,
-                  boxShadow: `0 0 10px color-mix(in srgb, ${timerColor} 65%, transparent)`,
+                  boxShadow: `0 0 12px color-mix(in srgb, ${timerColor} 65%, transparent)`,
                 }}
               />
             </div>
           </div>
         )}
 
-        {/* Scoreboard */}
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 sm:gap-2.5">
+        {/* Arcade Scoreboard */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2.5 sm:gap-3">
           {state.isSolo ? (
             <>
               <div
-                className="wd-card-surface min-w-0 overflow-hidden rounded-2xl p-2.5 text-center sm:rounded-3xl sm:p-3.5"
+                className="wd-arcade-panel wd-card-surface min-w-0 overflow-hidden p-3 text-center sm:p-4"
                 style={{
                   backgroundColor: 'var(--md-primary-container)',
                   color: 'var(--md-on-primary-container)',
                   border: '2px solid var(--md-primary)',
-                  boxShadow: '0 0 18px -6px color-mix(in srgb, var(--md-primary) 50%, transparent)',
+                  boxShadow:
+                    '0 4px 0 var(--wd-shadow), 0 0 20px -6px color-mix(in srgb, var(--md-primary) 55%, transparent)',
                 }}
               >
-                <div className="truncate text-xs font-bold">
+                <div className="truncate text-xs font-bold uppercase tracking-wider">
                   {state.players[0]?.name ?? 'Player'}
                 </div>
                 <div
                   key={`solo-score-${state.players[0]?.score ?? 0}`}
-                  className="animate-score-pop mt-1 text-2xl font-extrabold sm:text-3xl"
+                  className="font-mono-code animate-score-pop mt-1 text-3xl font-bold sm:text-4xl"
                 >
                   {state.players[0]?.score ?? 0}
                 </div>
               </div>
-              <div className="px-1.5 text-center">
+              <div className="px-2 text-center">
                 <div
                   key={`solo-rnd-${state.round}`}
-                  className="animate-score-pop text-lg font-extrabold sm:text-xl"
+                  className="font-mono-code animate-score-pop text-xl font-bold sm:text-2xl"
                   style={{ color: 'var(--wd-warn)' }}
                 >
                   {state.round}
@@ -272,20 +293,22 @@ export function GameScreen({
                 </div>
               </div>
               <div
-                className="min-w-0 overflow-hidden rounded-2xl p-2.5 text-center sm:rounded-3xl sm:p-3.5"
+                className="wd-arcade-panel min-w-0 overflow-hidden p-3 text-center sm:p-4"
                 style={{
                   backgroundColor: 'var(--md-surface-container)',
                   color: 'var(--md-on-surface)',
-                  border: '1px solid var(--md-outline-variant)',
+                  border: '2px solid var(--md-outline-variant)',
                 }}
               >
                 <div
-                  className="text-xs font-bold"
+                  className="text-xs font-bold uppercase tracking-wider"
                   style={{ color: 'var(--md-on-surface-variant)' }}
                 >
                   Best
                 </div>
-                <div className="mt-1 text-2xl font-extrabold sm:text-3xl">{state.pbScore}</div>
+                <div className="font-mono-code mt-1 text-3xl font-bold sm:text-4xl">
+                  {state.pbScore}
+                </div>
               </div>
             </>
           ) : (
@@ -302,10 +325,10 @@ export function GameScreen({
                 return (
                   <div key={player.id} className="contents">
                     {idx === 1 && (
-                      <div className="px-1.5 text-center">
+                      <div className="px-2 text-center">
                         <div
                           key={`rnd-${state.round}`}
-                          className="animate-score-pop text-lg font-extrabold sm:text-xl"
+                          className="font-mono-code animate-score-pop text-xl font-bold sm:text-2xl"
                           style={{ color: 'var(--wd-warn)' }}
                         >
                           {state.round}
@@ -319,25 +342,25 @@ export function GameScreen({
                       </div>
                     )}
                     <div
-                      className="wd-card-surface min-w-0 overflow-hidden rounded-2xl p-2.5 text-center sm:rounded-3xl sm:p-3.5"
+                      className="wd-arcade-panel wd-card-surface min-w-0 overflow-hidden p-3 text-center sm:p-4"
                       style={{
                         backgroundColor: isActive ? activeBg : 'var(--md-surface-container)',
                         color: isActive ? activeText : 'var(--md-on-surface)',
                         border: isActive
                           ? `2px solid ${activeBorder}`
-                          : '1px solid var(--md-outline-variant)',
+                          : '2px solid var(--md-outline-variant)',
                         boxShadow: isActive
-                          ? `0 0 18px -6px color-mix(in srgb, ${activeBorder} 55%, transparent)`
-                          : 'none',
+                          ? `0 4px 0 var(--wd-shadow), 0 0 20px -6px color-mix(in srgb, ${activeBorder} 60%, transparent)`
+                          : '0 4px 0 var(--wd-shadow)',
                       }}
                     >
-                      <div className="truncate text-xs font-bold">
+                      <div className="truncate text-xs font-bold uppercase tracking-wider">
                         {player.name}
                         {isMe ? ' (You)' : ''}
                       </div>
                       <div
                         key={`score-${player.id}-${player.score}`}
-                        className="animate-score-pop mt-1 text-2xl font-extrabold sm:text-3xl"
+                        className="font-mono-code animate-score-pop mt-1 text-3xl font-bold sm:text-4xl"
                       >
                         {player.score}
                       </div>
@@ -352,10 +375,11 @@ export function GameScreen({
         {/* Opponent Connection Warning */}
         {state.opponentConnectionNotice && (
           <div
-            className="animate-fade-up rounded-2xl px-4 py-2.5 text-center text-xs font-semibold"
+            className="wd-arcade-panel animate-fade-up px-4 py-2.5 text-center text-xs font-bold uppercase tracking-wider"
             style={{
               backgroundColor: 'var(--md-tertiary-container)',
               color: 'var(--md-on-tertiary-container)',
+              border: '2px solid var(--md-tertiary)',
             }}
           >
             {state.opponentConnectionNotice}
@@ -364,19 +388,20 @@ export function GameScreen({
 
         {/* Last Word Card + Floating Score Burst */}
         <div
-          className={`relative rounded-3xl p-4 wd-card-surface ${acceptFlash ? 'animate-accept-flash' : ''}`}
+          className={`wd-arcade-panel wd-card-surface relative p-4 sm:p-5 ${acceptFlash ? 'animate-accept-flash' : ''}`}
           style={{
             backgroundColor: 'var(--md-surface-container-low)',
-            border: acceptFlash ? '1px solid var(--wd-go)' : '1px solid var(--md-outline-variant)',
+            border: acceptFlash ? '2px solid var(--wd-go)' : '2px solid var(--md-outline-variant)',
           }}
         >
           {scoreBurst && (
             <div
               key={scoreBurst.id}
-              className="animate-float-burst pointer-events-none absolute top-2 left-1/2 z-20 inline-flex items-center gap-1 rounded-full px-3.5 py-1 text-xs font-extrabold whitespace-nowrap shadow-lg"
+              className="animate-float-burst pointer-events-none absolute top-2 left-1/2 z-20 inline-flex items-center gap-1 rounded-lg px-3.5 py-1 text-xs font-bold whitespace-nowrap uppercase shadow-lg"
               style={{
                 backgroundColor: 'var(--wd-go)',
                 color: 'var(--wd-on-go)',
+                border: '2px solid #052e16',
               }}
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -385,23 +410,23 @@ export function GameScreen({
           )}
 
           {state.lastWord ? (
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center justify-between gap-4">
               <div className="min-w-0 flex-1">
                 <div
-                  className="text-[11px] font-bold tracking-wider uppercase"
+                  className="text-[11px] font-bold tracking-widest uppercase"
                   style={{ color: 'var(--md-on-surface-variant)' }}
                 >
                   Last Word
                 </div>
                 <div
                   key={`last-${state.lastWord}`}
-                  className="animate-fade-up mt-0.5 text-xl font-extrabold tracking-wide uppercase [overflow-wrap:anywhere] sm:text-2xl"
+                  className="animate-fade-up mt-0.5 text-2xl font-bold tracking-wider uppercase [overflow-wrap:anywhere] sm:text-3xl"
                 >
                   <span>{lastWordPrefix}</span>
                   <span
                     style={{
                       color: 'var(--wd-warn)',
-                      textShadow: '0 0 12px color-mix(in srgb, var(--wd-warn) 55%, transparent)',
+                      textShadow: '0 0 14px color-mix(in srgb, var(--wd-warn) 60%, transparent)',
                     }}
                   >
                     {lastWordEnd}
@@ -409,7 +434,7 @@ export function GameScreen({
                 </div>
                 {state.lastDefinition && (
                   <p
-                    className="mt-1 line-clamp-2 text-xs leading-relaxed"
+                    className="mt-1 line-clamp-2 text-xs leading-relaxed sm:text-sm"
                     style={{ color: 'var(--md-on-surface-variant)' }}
                   >
                     {state.lastDefinition}
@@ -418,23 +443,24 @@ export function GameScreen({
               </div>
               <div
                 key={`start-${state.expectedStart}-${state.round}`}
-                className="animate-letter-bounce flex h-14 w-14 shrink-0 flex-col items-center justify-center rounded-2xl sm:h-16 sm:w-16"
+                className="animate-letter-bounce flex h-16 w-16 shrink-0 flex-col items-center justify-center rounded-xl sm:h-[72px] sm:w-[72px]"
                 style={{
                   backgroundColor: 'var(--md-primary-container)',
                   color: 'var(--md-on-primary-container)',
-                  border: '1px solid var(--md-primary)',
-                  boxShadow: '0 0 18px -6px color-mix(in srgb, var(--md-primary) 55%, transparent)',
+                  border: '2px solid var(--md-primary)',
+                  boxShadow:
+                    '0 3px 0 var(--wd-shadow), 0 0 18px -4px color-mix(in srgb, var(--md-primary) 55%, transparent)',
                 }}
               >
                 <span className="text-[10px] font-bold uppercase opacity-80">Start</span>
-                <span className="text-xl font-extrabold uppercase sm:text-2xl">
+                <span className="font-mono-code text-2xl font-bold uppercase sm:text-3xl">
                   {state.expectedStart}
                 </span>
               </div>
             </div>
           ) : (
             <div
-              className="text-center text-sm font-medium"
+              className="py-2 text-center text-sm font-semibold uppercase tracking-wider sm:text-base"
               style={{ color: 'var(--md-on-surface-variant)' }}
             >
               First word — enter any real English word!
@@ -442,27 +468,26 @@ export function GameScreen({
           )}
         </div>
 
-        {/* Input Panel */}
+        {/* Arcade Input Console */}
         <form
           onSubmit={handleSubmit}
-          className={`wd-card-surface space-y-3 rounded-3xl p-4 sm:rounded-[28px] sm:p-5 ${
+          className={`wd-arcade-panel wd-card-surface space-y-3 p-4 sm:p-5 ${
             acceptFlash ? 'animate-accept-flash' : ''
           }`}
           style={{
             backgroundColor: 'var(--md-surface-container)',
             border: isMyTurn
               ? '2px solid var(--md-primary)'
-              : '1px solid var(--md-outline-variant)',
+              : '2px solid var(--md-outline-variant)',
           }}
         >
-          {/* Classic YOUR TURN spotlight banner */}
           {isMyTurn && !state.isSolo && (
             <div
-              className="animate-turn-glow rounded-2xl py-2 text-center text-xs font-extrabold tracking-[0.2em] uppercase"
+              className="animate-turn-glow rounded-xl py-2 text-center text-xs font-bold tracking-[0.22em] uppercase"
               style={{
-                backgroundColor: 'color-mix(in srgb, var(--wd-warn) 14%, transparent)',
+                backgroundColor: 'color-mix(in srgb, var(--wd-warn) 16%, transparent)',
                 color: 'var(--wd-warn)',
-                border: '1px solid color-mix(in srgb, var(--wd-warn) 45%, transparent)',
+                border: '2px solid color-mix(in srgb, var(--wd-warn) 55%, transparent)',
               }}
             >
               ⚡ Your Turn!
@@ -471,7 +496,7 @@ export function GameScreen({
 
           <div className="flex items-center justify-between gap-2">
             <span
-              className="rounded-full px-3 py-1 text-xs font-bold transition-colors"
+              className="rounded-lg px-3 py-1 text-xs font-bold tracking-wider uppercase transition-colors"
               style={{
                 backgroundColor: isMyTurn
                   ? 'var(--md-primary)'
@@ -487,7 +512,7 @@ export function GameScreen({
             </span>
 
             <span
-              className="rounded-full px-2.5 py-0.5 text-[11px] font-semibold uppercase"
+              className="rounded-lg px-2.5 py-0.5 text-[11px] font-bold tracking-wider uppercase"
               style={{
                 backgroundColor:
                   state.mode === 'elimination'
@@ -505,17 +530,18 @@ export function GameScreen({
 
           {state.penaltyFlash && (
             <div
-              className="animate-fade-up rounded-2xl px-3.5 py-2 text-center text-xs font-bold"
+              className="animate-fade-up rounded-xl px-3.5 py-2 text-center text-xs font-bold uppercase"
               style={{
                 backgroundColor: 'var(--md-error-container)',
                 color: 'var(--md-on-error-container)',
+                border: '1px solid var(--wd-danger)',
               }}
             >
               {state.penaltyFlash}
             </div>
           )}
 
-          <div className={`flex gap-2 ${shaking ? 'animate-shake' : ''}`}>
+          <div className={`flex gap-2.5 ${shaking ? 'animate-shake' : ''}`}>
             <input
               ref={inputRef}
               type="text"
@@ -531,36 +557,33 @@ export function GameScreen({
               autoComplete="off"
               autoCorrect="off"
               autoCapitalize="off"
-              className="min-w-0 flex-1 rounded-2xl px-3.5 py-2.5 text-base font-semibold tracking-wide outline-none transition-shadow focus:ring-2 disabled:opacity-50 sm:px-4 sm:py-3 sm:text-lg"
+              className="min-w-0 flex-1 rounded-xl px-4 py-3 text-base font-bold tracking-wider outline-none transition-shadow focus:ring-2 disabled:opacity-50 sm:text-lg"
               style={{
                 backgroundColor: 'var(--md-surface-container-highest)',
                 color: 'var(--md-on-surface)',
-                border: '1px solid var(--md-outline-variant)',
+                border: '2px solid var(--md-outline-variant)',
               }}
             />
             <button
               type="submit"
               disabled={!isMyTurn}
               aria-label="Submit word"
-              className="wd-btn-glow inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-2xl px-4 py-2.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-45 sm:px-5 sm:py-3"
+              className="wd-arcade-btn inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-5 py-3 text-sm font-bold tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-45 sm:px-6"
               style={{
                 backgroundColor: isMyTurn ? 'var(--wd-go)' : 'var(--md-primary)',
                 color: isMyTurn ? 'var(--wd-on-go)' : 'var(--md-on-primary)',
                 boxShadow: isMyTurn
-                  ? '0 0 16px -3px color-mix(in srgb, var(--wd-go) 60%, transparent)'
-                  : 'none',
+                  ? '0 4px 0 #064e3b, 0 0 18px -4px color-mix(in srgb, var(--wd-go) 65%, transparent)'
+                  : undefined,
               }}
             >
-              <span className="hidden sm:inline">GO</span>
+              <span>GO</span>
               <Send className="h-4 w-4" />
             </button>
           </div>
 
           {state.wordError && (
-            <p
-              className="animate-fade-up text-xs font-semibold"
-              style={{ color: 'var(--md-error)' }}
-            >
+            <p className="animate-fade-up text-xs font-bold" style={{ color: 'var(--md-error)' }}>
               {state.wordError}
             </p>
           )}
@@ -572,10 +595,11 @@ export function GameScreen({
             <button
               type="button"
               onClick={onRequestEndGame}
-              className="cursor-pointer rounded-full px-4 py-2 text-xs font-semibold transition-all hover:brightness-110 active:scale-95"
+              className="wd-arcade-btn cursor-pointer rounded-xl px-4 py-2 text-xs font-bold tracking-wider uppercase"
               style={{
                 backgroundColor: 'var(--md-secondary-container)',
                 color: 'var(--md-on-secondary-container)',
+                border: '1px solid var(--md-outline-variant)',
               }}
             >
               Request End Match
@@ -584,7 +608,7 @@ export function GameScreen({
           <button
             type="button"
             onClick={() => setConfirmGiveUp(true)}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-all hover:brightness-110 active:scale-95"
+            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-bold tracking-wider uppercase"
             style={{
               backgroundColor: 'var(--md-error-container)',
               color: 'var(--md-on-error-container)',
@@ -596,9 +620,46 @@ export function GameScreen({
         </div>
       </div>
 
-      {/* Word Log (side column on desktop) */}
-      <div className="lg:col-span-5">
+      {/* Right Column: Tall Word Log + Desktop Scoring Quick-Ref */}
+      <div className="space-y-4 lg:col-span-5 xl:col-span-4">
         <WordLogPanel title="Words Played" entries={state.wordLog} tallOnDesktop />
+
+        <div
+          className="wd-arcade-panel hidden p-4 lg:block"
+          style={{
+            backgroundColor: 'var(--md-surface-container-low)',
+            border: '2px solid var(--md-outline-variant)',
+          }}
+        >
+          <div
+            className="mb-2.5 text-xs font-bold tracking-widest uppercase"
+            style={{ color: 'var(--md-on-surface-variant)' }}
+          >
+            Bonus Scoring
+          </div>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            {[
+              { len: '2–4', pts: '1 pt' },
+              { len: '5', pts: '3 pts (+1)' },
+              { len: '6', pts: '4 pts (+1)' },
+              { len: '7+', pts: '(L−3)+3' },
+            ].map((t) => (
+              <div
+                key={t.len}
+                className="flex items-center justify-between rounded-lg px-2.5 py-1.5"
+                style={{
+                  backgroundColor: 'var(--md-surface-container-highest)',
+                  border: '1px solid var(--md-outline-variant)',
+                }}
+              >
+                <span className="font-bold">{t.len} letters</span>
+                <span className="font-mono-code font-bold" style={{ color: 'var(--wd-go)' }}>
+                  {t.pts}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Give Up Confirmation Modal */}

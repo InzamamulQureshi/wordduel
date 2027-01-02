@@ -1,5 +1,5 @@
 import type { WordEntry } from '@wordduel/shared';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface WordLogPanelProps {
   title: string;
@@ -9,6 +9,7 @@ interface WordLogPanelProps {
 
 export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogPanelProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
+  const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
 
   useEffect(() => {
     if (entries.length > 0 && scrollRef.current) {
@@ -16,26 +17,29 @@ export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogP
     }
   }, [entries.length]);
 
+  const selectedEntry = selectedIdx !== null ? (entries[selectedIdx] ?? null) : null;
+
   return (
     <section
-      className="rounded-3xl p-4"
+      className="wd-arcade-panel p-4"
       style={{
         backgroundColor: 'var(--md-surface-container)',
-        border: '1px solid var(--md-outline-variant)',
+        border: '2px solid var(--md-outline-variant)',
       }}
     >
       <div className="mb-3 flex items-center justify-between">
         <span
-          className="text-xs font-bold tracking-wider uppercase"
+          className="text-xs font-bold tracking-widest uppercase"
           style={{ color: 'var(--md-on-surface-variant)' }}
         >
           {title}
         </span>
         <span
-          className="rounded-full px-2.5 py-0.5 text-xs font-semibold"
+          className="font-mono-code rounded-lg px-2.5 py-0.5 text-xs font-bold"
           style={{
             backgroundColor: 'var(--md-surface-container-highest)',
-            color: 'var(--md-on-surface-variant)',
+            color: 'var(--wd-warn)',
+            border: '1px solid var(--md-outline-variant)',
           }}
         >
           {entries.length}
@@ -44,7 +48,9 @@ export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogP
 
       <div
         ref={scrollRef}
-        className={`flex flex-wrap gap-2 overflow-y-auto pr-1 ${tallOnDesktop ? 'max-h-40 lg:max-h-[420px]' : 'max-h-36'}`}
+        className={`flex flex-wrap gap-2 overflow-y-auto pr-1 ${
+          tallOnDesktop ? 'max-h-44 lg:max-h-[calc(100vh-300px)] lg:min-h-[220px]' : 'max-h-40'
+        }`}
       >
         {entries.length === 0 ? (
           <p className="text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
@@ -53,11 +59,14 @@ export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogP
         ) : (
           entries.map((entry, idx) => {
             const isP1 = entry.playerIndex === 0;
+            const selected = selectedIdx === idx;
             return (
-              <span
+              <button
                 key={`${entry.word}-${idx}`}
+                type="button"
+                onClick={() => setSelectedIdx(selected ? null : idx)}
                 title={entry.definition || `${entry.playedBy} (+${entry.pts})`}
-                className="animate-chip-pop inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-medium"
+                className="animate-chip-pop inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1 text-sm font-semibold transition-transform active:scale-95"
                 style={{
                   backgroundColor: isP1
                     ? 'var(--md-primary-container)'
@@ -65,15 +74,35 @@ export function WordLogPanel({ title, entries, tallOnDesktop = false }: WordLogP
                   color: isP1
                     ? 'var(--md-on-primary-container)'
                     : 'var(--md-on-tertiary-container)',
+                  border: selected
+                    ? `2px solid ${isP1 ? 'var(--md-primary)' : 'var(--md-tertiary)'}`
+                    : '1px solid transparent',
                 }}
               >
                 <span>{entry.word}</span>
-                <span className="text-xs opacity-75">+{entry.pts}</span>
-              </span>
+                <span className="font-mono-code text-xs opacity-80">+{entry.pts}</span>
+              </button>
             );
           })
         )}
       </div>
+
+      {selectedEntry && (
+        <div
+          className="animate-fade-up mt-3 rounded-xl p-3 text-xs"
+          style={{
+            backgroundColor: 'var(--md-surface-container-highest)',
+            border: '1px solid var(--md-outline-variant)',
+          }}
+        >
+          <div className="font-bold uppercase" style={{ color: 'var(--md-primary)' }}>
+            {selectedEntry.word} • {selectedEntry.playedBy} (+{selectedEntry.pts} pts)
+          </div>
+          <p className="mt-1 leading-relaxed" style={{ color: 'var(--md-on-surface-variant)' }}>
+            {selectedEntry.definition || 'Tap any word chip to inspect its meaning.'}
+          </p>
+        </div>
+      )}
     </section>
   );
 }

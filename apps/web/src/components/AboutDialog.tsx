@@ -1,5 +1,6 @@
 import { Code2, ExternalLink, Info, Server, Swords, User, X } from 'lucide-react';
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { resolveServerUrl } from '../hooks/useSocket';
 
 interface AboutDialogProps {
@@ -34,11 +35,11 @@ export function AboutDialog({ open, connected, onClose }: AboutDialogProps) {
 
   if (!open) return null;
 
-  return (
+  return createPortal(
     <dialog
       open
       aria-modal="true"
-      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-black/60 p-4 backdrop-blur-xs"
+      className="fixed inset-0 z-50 m-0 flex h-full max-h-none w-full max-w-none items-center justify-center border-0 bg-black/65 p-4 backdrop-blur-xs"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -47,11 +48,11 @@ export function AboutDialog({ open, connected, onClose }: AboutDialogProps) {
       }}
     >
       <div
-        className="animate-fade-up max-h-[90vh] w-full max-w-md overflow-y-auto rounded-[28px] p-6 shadow-2xl"
+        className="wd-arcade-panel animate-fade-up max-h-[90vh] w-full max-w-md overflow-y-auto p-6"
         style={{
           backgroundColor: 'var(--md-surface-container-high)',
           color: 'var(--md-on-surface)',
-          border: '1px solid var(--md-outline-variant)',
+          border: '2px solid var(--md-outline-variant)',
         }}
       >
         <div className="flex items-start justify-between gap-3">
@@ -201,7 +202,7 @@ export function AboutDialog({ open, connected, onClose }: AboutDialogProps) {
           <button
             type="button"
             onClick={onClose}
-            className="cursor-pointer rounded-full px-6 py-2.5 text-sm font-semibold transition-transform active:scale-95"
+            className="wd-arcade-btn cursor-pointer rounded-xl px-6 py-2.5 text-sm font-bold"
             style={{
               backgroundColor: 'var(--md-primary)',
               color: 'var(--md-on-primary)',
@@ -211,6 +212,7 @@ export function AboutDialog({ open, connected, onClose }: AboutDialogProps) {
           </button>
         </div>
       </div>
-    </dialog>
+    </dialog>,
+    document.body,
   );
 }

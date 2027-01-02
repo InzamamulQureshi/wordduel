@@ -53,48 +53,52 @@ export function WaitingScreen({
   };
 
   return (
-    <div className="animate-fade-up mx-auto max-w-lg space-y-4">
+    <div className="animate-fade-up mx-auto w-full max-w-xl space-y-4">
       <div
-        className="rounded-[28px] p-6 text-center shadow-sm"
+        className="wd-arcade-panel p-6 text-center sm:p-8"
         style={{
           backgroundColor: 'var(--md-surface-container)',
-          border: '1px solid var(--md-outline-variant)',
+          border: '2px solid var(--md-outline-variant)',
         }}
       >
         <span
-          className="inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-semibold tracking-wider uppercase"
+          className="inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-bold tracking-widest uppercase"
           style={{
             backgroundColor: 'var(--md-secondary-container)',
             color: 'var(--md-on-secondary-container)',
+            border: '1px solid var(--md-primary)',
           }}
         >
-          <span className="h-2 w-2 animate-pulse rounded-full bg-current" />
+          <span
+            className="animate-arcade-blink h-2 w-2 rounded-xs"
+            style={{ backgroundColor: 'var(--wd-warn)' }}
+          />
           <span>
-            Waiting for opponent
-            <span className="wd-dots" />
+            Waiting for Player 2<span className="wd-dots" />
           </span>
         </span>
 
         <p
-          className="mt-5 text-xs font-semibold tracking-widest uppercase"
+          className="mt-6 text-xs font-bold tracking-widest uppercase"
           style={{ color: 'var(--md-on-surface-variant)' }}
         >
           Room Code
         </p>
 
         <div
-          className="font-mono-code mx-auto mt-2.5 inline-block rounded-2xl px-6 py-3 text-3xl font-bold tracking-[0.2em] select-all sm:text-5xl sm:tracking-[0.28em]"
+          className="font-mono-code wd-arcade-panel mx-auto mt-3 inline-block px-7 py-4 text-4xl font-bold tracking-[0.22em] select-all sm:text-6xl sm:tracking-[0.28em]"
           style={{
-            color: 'var(--md-primary)',
+            color: 'var(--wd-warn)',
             backgroundColor: 'var(--md-surface-container-highest)',
-            border: '1px solid var(--md-outline-variant)',
-            boxShadow: '0 0 24px -6px color-mix(in srgb, var(--md-primary) 38%, transparent)',
+            border: '2px solid var(--md-primary)',
+            boxShadow:
+              '0 4px 0 var(--wd-shadow), 0 0 28px -6px color-mix(in srgb, var(--md-primary) 50%, transparent)',
           }}
         >
           {roomCode}
         </div>
 
-        <p className="mt-3 text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
+        <p className="mt-4 text-sm font-medium" style={{ color: 'var(--md-on-surface-variant)' }}>
           {mode === 'elimination' ? 'Elimination' : 'Penalty (-3 pts)'} •{' '}
           {turnSeconds > 0 ? `${turnSeconds}s turn` : 'No turn timer'} •{' '}
           {gameDuration > 0 ? `${Math.round(gameDuration / 60)}m match` : 'Unlimited'}
@@ -104,7 +108,7 @@ export function WaitingScreen({
           <button
             type="button"
             onClick={() => void handleCopyCode()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-transform active:scale-95"
+            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold uppercase tracking-wider"
             style={{
               backgroundColor: 'var(--md-primary)',
               color: 'var(--md-on-primary)',
@@ -117,10 +121,11 @@ export function WaitingScreen({
           <button
             type="button"
             onClick={() => void handleShareInvite()}
-            className="inline-flex cursor-pointer items-center gap-2 rounded-full px-5 py-3 text-sm font-semibold transition-transform active:scale-95"
+            className="wd-arcade-btn inline-flex cursor-pointer items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold uppercase tracking-wider"
             style={{
               backgroundColor: 'var(--md-secondary-container)',
               color: 'var(--md-on-secondary-container)',
+              border: '1px solid var(--md-outline-variant)',
             }}
           >
             <Share2 className="h-4 w-4" />
@@ -131,11 +136,11 @@ export function WaitingScreen({
         <button
           type="button"
           onClick={onCancel}
-          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-opacity hover:opacity-80"
+          className="mt-6 inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-bold uppercase tracking-wider transition-opacity hover:opacity-80"
           style={{ color: 'var(--md-on-surface-variant)' }}
         >
           <X className="h-3.5 w-3.5" />
-          Cancel & Return to Lobby
+          Cancel &amp; Return to Lobby
         </button>
       </div>
     </div>

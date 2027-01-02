@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 const MUTE_KEY = 'wordduel_muted';
 
+/** Retro 8-bit chiptune arcade synthesizer using Web Audio API. */
 export function useSound() {
   const [muted, setMuted] = useState<boolean>(() => {
     try {
@@ -38,7 +39,13 @@ export function useSound() {
   }, [muted]);
 
   const playTone = useCallback(
-    (freq: number, duration: number, type: OscillatorType = 'sine', delay = 0, gainPeak = 0.08) => {
+    (
+      freq: number,
+      duration: number,
+      type: OscillatorType = 'square',
+      delay = 0,
+      gainPeak = 0.04,
+    ) => {
       const ctx = getContext();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
@@ -47,7 +54,7 @@ export function useSound() {
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, now + 0.008);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -57,29 +64,35 @@ export function useSound() {
     [getContext],
   );
 
+  // Classic coin-pickup arpeggio on accepted word
   const playAccepted = useCallback(() => {
-    playTone(523.25, 0.1, 'sine', 0, 0.08);
-    playTone(659.25, 0.14, 'sine', 0.07, 0.09);
+    playTone(587.33, 0.06, 'square', 0, 0.032);
+    playTone(880, 0.11, 'square', 0.055, 0.035);
   }, [playTone]);
 
+  // Descending retro buzzer on penalty / mistake
   const playPenalty = useCallback(() => {
-    playTone(220, 0.12, 'triangle', 0, 0.09);
-    playTone(164.81, 0.18, 'triangle', 0.09, 0.09);
+    playTone(220, 0.1, 'sawtooth', 0, 0.045);
+    playTone(155.56, 0.18, 'sawtooth', 0.09, 0.045);
   }, [playTone]);
 
+  // Crisp arcade blip for low-time countdown
   const playTick = useCallback(() => {
-    playTone(880, 0.045, 'sine', 0, 0.04);
+    playTone(987.77, 0.035, 'square', 0, 0.025);
   }, [playTone]);
 
+  // Chiptune victory fanfare vs power-down loss jingle
   const playGameOver = useCallback(
     (won: boolean) => {
       if (won) {
-        playTone(523.25, 0.11, 'sine', 0, 0.08);
-        playTone(659.25, 0.11, 'sine', 0.09, 0.08);
-        playTone(783.99, 0.22, 'sine', 0.18, 0.1);
+        playTone(523.25, 0.09, 'square', 0, 0.035);
+        playTone(659.25, 0.09, 'square', 0.085, 0.035);
+        playTone(783.99, 0.09, 'square', 0.17, 0.035);
+        playTone(1046.5, 0.24, 'square', 0.255, 0.04);
       } else {
-        playTone(329.63, 0.14, 'triangle', 0, 0.08);
-        playTone(261.63, 0.22, 'triangle', 0.12, 0.08);
+        playTone(392.0, 0.12, 'triangle', 0, 0.06);
+        playTone(329.63, 0.12, 'triangle', 0.11, 0.06);
+        playTone(246.94, 0.24, 'triangle', 0.22, 0.06);
       }
     },
     [playTone],

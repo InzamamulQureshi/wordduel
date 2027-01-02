@@ -1,7 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* Pixelify Sans (Medium 500 base) — open-source SIL OFL drop-in for Pixel Purl Medium.
+     If you license PixelPurl.ttf locally, place it in apps/web/public/fonts/ and add @font-face above. */
+  --font-sans: "Pixel Purl", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Default dark M3 tokens until JS seeds dynamic palette */
@@ -32,12 +34,13 @@
   --md-outline: #948f99;
   --md-outline-variant: #49454e;
 
-  /* Playful WordDuel arcade accents harmonized with Material You */
+  /* Playful WordDuel retro-arcade accents harmonized with Material You */
   --wd-go: #34d399;
   --wd-on-go: #052e16;
   --wd-warn: #fbbf24;
   --wd-danger: #f87171;
-  --wd-grid-line: color-mix(in srgb, var(--md-on-surface) 4%, transparent);
+  --wd-grid-line: color-mix(in srgb, var(--md-on-surface) 5.5%, transparent);
+  --wd-shadow: color-mix(in srgb, #000000 45%, transparent);
 }
 
 * {
@@ -49,31 +52,123 @@ body {
   margin: 0;
   overflow-x: hidden;
   font-family: var(--font-sans);
+  font-weight: 500;
+  letter-spacing: 0.015em;
   background-color: var(--md-surface);
   color: var(--md-on-surface);
   -webkit-font-smoothing: antialiased;
   transition: background-color 260ms ease, color 260ms ease;
 }
 
+button,
+input,
+select,
+textarea {
+  font-family: var(--font-sans);
+}
+
 .font-mono-code {
   font-family: var(--font-mono);
 }
 
-/* Subtle retro-modern grid backdrop inspired by v1 */
+/* Retro arcade grid + ambient Material You glow + gentle CRT scanlines */
 .wd-ambient-bg {
   position: relative;
   background-image: radial-gradient(
-      circle at 15% 10%,
-      color-mix(in srgb, var(--md-primary) 13%, transparent) 0%,
-      transparent 44%
+      circle at 14% 12%,
+      color-mix(in srgb, var(--md-primary) 16%, transparent) 0%,
+      transparent 42%
     ),
     radial-gradient(
-      circle at 85% 90%,
-      color-mix(in srgb, var(--md-tertiary) 13%, transparent) 0%,
-      transparent 44%
+      circle at 86% 86%,
+      color-mix(in srgb, var(--md-tertiary) 15%, transparent) 0%,
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb, var(--wd-warn) 7%, transparent) 0%,
+      transparent 38%
     ), linear-gradient(var(--wd-grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--wd-grid-line) 1px, transparent 1px);
-  background-size: 100% 100%, 100% 100%, 38px 38px, 38px 38px;
+  background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
+}
+
+/* Ultra-subtle CRT scanline texture (non-interactive, crisp text preserved) */
+.wd-ambient-bg::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(0, 0, 0, 0.055) 3px,
+    rgba(0, 0, 0, 0.055) 4px
+  );
+}
+
+/* Slow retro arcade scan beam sweeping down the backdrop */
+.wd-scan-beam {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 110px;
+  pointer-events: none;
+  z-index: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--md-primary) 5%, transparent),
+    transparent
+  );
+  animation: scanBeam 9s linear infinite;
+}
+
+/* Crisp retro arcade cabinet panel with hard pixel offset shadow */
+.wd-arcade-panel {
+  border-radius: 16px;
+  box-shadow: 0 4px 0 var(--wd-shadow), inset 0 1px 0
+    color-mix(in srgb, var(--md-on-surface) 8%, transparent);
+}
+
+/* Chunky press-down arcade button feel */
+.wd-arcade-btn,
+.wd-btn-glow {
+  box-shadow: 0 4px 0 color-mix(in srgb, #000000 42%, transparent);
+  transition: transform 90ms steps(2, end), box-shadow 90ms steps(2, end), filter 140ms ease;
+}
+
+.wd-arcade-btn:hover:not(:disabled),
+.wd-btn-glow:hover:not(:disabled) {
+  filter: brightness(1.08);
+  box-shadow: 0 4px 0 color-mix(in srgb, #000000 42%, transparent), 0 0 18px -4px
+    color-mix(in srgb, var(--md-primary) 55%, transparent);
+}
+
+.wd-arcade-btn:active:not(:disabled),
+.wd-btn-glow:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 color-mix(in srgb, #000000 42%, transparent);
+}
+
+/* Segmented retro arcade energy bar overlay */
+.wd-arcade-bar {
+  position: relative;
+}
+.wd-arcade-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0px,
+    transparent 8px,
+    rgba(0, 0, 0, 0.28) 8px,
+    rgba(0, 0, 0, 0.28) 10px
+  );
 }
 
 /* Smooth collapsible accordion without height jump */
@@ -81,7 +176,7 @@ body {
   display: grid;
   grid-template-rows: 0fr;
   opacity: 0;
-  transition: grid-template-rows 280ms cubic-bezier(0.2, 0, 0, 1), opacity 220ms ease;
+  transition: grid-template-rows 260ms cubic-bezier(0.2, 0, 0, 1), opacity 200ms ease;
 }
 .wd-collapse.open {
   grid-template-rows: 1fr;
@@ -92,13 +187,43 @@ body {
 }
 
 /* Keyframes */
+@keyframes scanBeam {
+  0% {
+    transform: translateY(-120px);
+  }
+  100% {
+    transform: translateY(105vh);
+  }
+}
+
+@keyframes arcadeBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes marqueeFloat {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
 @keyframes chipPop {
   0% {
     opacity: 0;
-    transform: scale(0.75) translateY(6px);
+    transform: scale(0.7) translateY(8px);
   }
-  70% {
-    transform: scale(1.06) translateY(-1px);
+  65% {
+    transform: scale(1.08) translateY(-2px);
   }
   100% {
     opacity: 1;
@@ -113,11 +238,11 @@ body {
   }
   18%,
   54% {
-    transform: translateX(-7px);
+    transform: translateX(-8px);
   }
   36%,
   72% {
-    transform: translateX(7px);
+    transform: translateX(8px);
   }
   88% {
     transform: translateX(-3px);
@@ -127,7 +252,7 @@ body {
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(14px) scale(0.98);
   }
   to {
     opacity: 1;
@@ -140,7 +265,7 @@ body {
     transform: scale(1);
   }
   35% {
-    transform: scale(1.24);
+    transform: scale(1.26);
   }
   100% {
     transform: scale(1);
@@ -149,7 +274,7 @@ body {
 
 @keyframes letterBounce {
   0% {
-    transform: scale(0.7) rotate(-6deg);
+    transform: scale(0.68) rotate(-6deg);
     opacity: 0.4;
   }
   55% {
@@ -165,37 +290,40 @@ body {
 @keyframes floatBurst {
   0% {
     opacity: 0;
-    transform: translate(-50%, 10px) scale(0.75);
+    transform: translate(-50%, 10px) scale(0.72);
   }
   18% {
     opacity: 1;
-    transform: translate(-50%, -8px) scale(1.12);
+    transform: translate(-50%, -10px) scale(1.14);
   }
   100% {
     opacity: 0;
-    transform: translate(-50%, -54px) scale(0.95);
+    transform: translate(-50%, -58px) scale(0.95);
   }
 }
 
 @keyframes yourTurnGlow {
   0%,
   100% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wd-warn) 28%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wd-warn) 30%, transparent), 0 3px 0
+      color-mix(in srgb, #000000 35%, transparent);
   }
   50% {
-    box-shadow: 0 0 18px 2px color-mix(in srgb, var(--wd-warn) 38%, transparent);
+    box-shadow: 0 0 20px 2px color-mix(in srgb, var(--wd-warn) 44%, transparent), 0 3px 0
+      color-mix(in srgb, #000000 35%, transparent);
   }
 }
 
 @keyframes acceptFlash {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wd-go) 55%, transparent);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--wd-go) 60%, transparent), 0 4px 0 var(--wd-shadow);
   }
   45% {
-    box-shadow: 0 0 24px 3px color-mix(in srgb, var(--wd-go) 42%, transparent);
+    box-shadow: 0 0 26px 4px color-mix(in srgb, var(--wd-go) 46%, transparent), 0 4px 0
+      var(--wd-shadow);
   }
   100% {
-    box-shadow: 0 0 0 0 transparent;
+    box-shadow: 0 4px 0 var(--wd-shadow);
   }
 }
 
@@ -206,19 +334,19 @@ body {
     transform: scale(1);
   }
   50% {
-    opacity: 0.72;
-    transform: scale(1.03);
+    opacity: 0.7;
+    transform: scale(1.04);
   }
 }
 
 @keyframes winnerPop {
   0% {
     opacity: 0;
-    transform: scale(0.72) translateY(8px);
+    transform: scale(0.68) translateY(10px);
   }
   65% {
     opacity: 1;
-    transform: scale(1.06) translateY(-2px);
+    transform: scale(1.08) translateY(-2px);
   }
   100% {
     opacity: 1;
@@ -256,23 +384,23 @@ body {
 }
 
 .animate-chip-pop {
-  animation: chipPop 280ms cubic-bezier(0.2, 0, 0, 1) both;
+  animation: chipPop 240ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
 
 .animate-shake {
-  animation: shake 360ms ease;
+  animation: shake 340ms steps(6, end);
 }
 
 .animate-fade-up {
-  animation: fadeUp 300ms cubic-bezier(0.2, 0, 0, 1) backwards;
+  animation: fadeUp 280ms cubic-bezier(0.2, 0, 0, 1) backwards;
 }
 
 .animate-score-pop {
-  animation: scorePop 320ms cubic-bezier(0.2, 0.9, 0.3, 1.3);
+  animation: scorePop 280ms steps(5, end);
 }
 
 .animate-letter-bounce {
-  animation: letterBounce 380ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation: letterBounce 340ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
 }
 
 .animate-float-burst {
@@ -280,7 +408,7 @@ body {
 }
 
 .animate-turn-glow {
-  animation: yourTurnGlow 1.9s ease-in-out infinite;
+  animation: yourTurnGlow 1.5s ease-in-out infinite;
 }
 
 .animate-accept-flash {
@@ -288,11 +416,19 @@ body {
 }
 
 .animate-pulse-soft {
-  animation: pulseSoft 1.2s ease-in-out infinite;
+  animation: pulseSoft 1s ease-in-out infinite;
 }
 
 .animate-winner-pop {
-  animation: winnerPop 460ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+  animation: winnerPop 440ms cubic-bezier(0.2, 0.9, 0.3, 1.3) both;
+}
+
+.animate-arcade-blink {
+  animation: arcadeBlink 1.1s steps(2, start) infinite;
+}
+
+.animate-marquee-float {
+  animation: marqueeFloat 2.8s ease-in-out infinite;
 }
 
 .wd-dots::after {
@@ -300,31 +436,30 @@ body {
   display: inline-block;
   width: 1.2em;
   text-align: left;
-  animation: dotsCycle 1.3s steps(4, end) infinite;
+  animation: dotsCycle 1.2s steps(4, end) infinite;
 }
 
+/* Crisp 8-bit square pixel confetti */
 .wd-confetti-piece {
   position: fixed;
   top: -14px;
   pointer-events: none;
   z-index: 60;
-  border-radius: 3px;
+  border-radius: 1px;
   animation: confettiFall var(--dur, 2.4s) cubic-bezier(0.22, 0.61, 0.36, 1) var(--delay, 0s) both;
 }
 
-/* Tactile button hover/active lift */
-.wd-btn-glow {
-  transition: transform 140ms cubic-bezier(0.2, 0, 0, 1), box-shadow 180ms ease, filter 160ms ease;
-}
-.wd-btn-glow:hover:not(:disabled) {
-  filter: brightness(1.06);
-  box-shadow: 0 6px 20px -4px color-mix(in srgb, var(--md-primary) 45%, transparent);
-}
-.wd-btn-glow:active:not(:disabled) {
-  transform: scale(0.96);
+.wd-card-surface {
+  transition: border-color 180ms ease, background-color 180ms ease, box-shadow 180ms ease, transform
+    160ms ease;
 }
 
-.wd-card-surface {
-  transition: border-color 220ms ease, background-color 220ms ease, box-shadow 220ms ease, transform
-    180ms ease;
+@media (prefers-reduced-motion: reduce) {
+  .wd-scan-beam,
+  .animate-arcade-blink,
+  .animate-marquee-float,
+  .animate-turn-glow,
+  .animate-pulse-soft {
+    animation: none;
+  }
 }

@@ -498,8 +498,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application), S
     }
 
     override fun onGameOver(result: GameOverResult) {
+        val myName = _state.value.players.firstOrNull { it.id == _state.value.myPlayerId }?.name
+        val iWon = !result.isSolo && !result.draw && result.winner != null && result.winner == myName
         playSound(
-            if (!result.isSolo && result.winner != null) {
+            if (iWon) {
                 ToneGenerator.TONE_PROP_BEEP2
             } else {
                 ToneGenerator.TONE_PROP_NACK

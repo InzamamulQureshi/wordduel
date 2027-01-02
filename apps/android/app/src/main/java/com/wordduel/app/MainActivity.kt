@@ -83,12 +83,15 @@ import com.wordduel.app.data.Screen
 import com.wordduel.app.data.ThemeSeed
 import com.wordduel.app.ui.components.AboutDialog
 import com.wordduel.app.ui.components.ConfettiBurst
+import com.wordduel.app.ui.components.arcadeBlink
 import com.wordduel.app.ui.screens.GameScreen
 import com.wordduel.app.ui.screens.LobbyScreen
 import com.wordduel.app.ui.screens.OverScreen
 import com.wordduel.app.ui.screens.WaitingScreen
 import com.wordduel.app.ui.theme.WordDuelAmbientBackdrop
+import com.wordduel.app.ui.theme.WordDuelGo
 import com.wordduel.app.ui.theme.WordDuelTheme
+import com.wordduel.app.ui.theme.WordDuelWarn
 import com.wordduel.app.viewmodel.GameViewModel
 
 class MainActivity : ComponentActivity() {
@@ -177,31 +180,44 @@ private fun WordDuelAppContent(
                                 shape = RoundedCornerShape(12.dp),
                                 color = MaterialTheme.colorScheme.primaryContainer,
                                 contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                modifier = Modifier.size(38.dp),
+                                border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
+                                modifier = Modifier.size(40.dp),
                             ) {
                                 Box(contentAlignment = Alignment.Center) {
                                     Icon(
                                         imageVector = Icons.Rounded.Bolt,
                                         contentDescription = null,
-                                        modifier = Modifier.size(20.dp),
+                                        modifier = Modifier.size(22.dp),
                                     )
                                 }
                             }
                             Column {
                                 Text(
-                                    text = "WordDuel",
+                                    text = "WORDDUEL",
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.ExtraBold,
+                                    fontWeight = FontWeight.Bold,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
-                                Text(
-                                    text = "BETA • WORD CHAIN",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.primary,
-                                    fontWeight = FontWeight.Bold,
-                                    maxLines = 1,
-                                )
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(6.dp)
+                                            .clip(RoundedCornerShape(2.dp))
+                                            .background(if (state.connected) WordDuelGo else WordDuelWarn)
+                                            .arcadeBlink(),
+                                    )
+                                    Text(
+                                        text = if (state.connected) "ARCADE BETA" else "CONNECTING...",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = WordDuelWarn,
+                                        fontWeight = FontWeight.Bold,
+                                        maxLines = 1,
+                                    )
+                                }
                             }
                         }
                     },
@@ -505,10 +521,10 @@ private fun TonalHeaderButton(
 
     Surface(
         onClick = onClick,
-        shape = CircleShape,
+        shape = RoundedCornerShape(10.dp),
         color = bg,
         contentColor = fg,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.75f)),
         modifier = Modifier.size(36.dp),
     ) {
         Box(contentAlignment = Alignment.Center) {

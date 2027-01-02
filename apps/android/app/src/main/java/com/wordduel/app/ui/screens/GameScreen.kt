@@ -22,6 +22,7 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,7 +51,6 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -68,10 +68,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -117,6 +119,7 @@ fun GameScreen(
     val isMyTurn = state.isSolo || state.currentPlayer == state.myPlayerId
 
     LaunchedEffect(state.turnEndsAt, state.gameEndsAt) {
+        lastTickSec = null
         if (state.turnEndsAt == null && state.gameEndsAt == null) return@LaunchedEffect
         while (true) {
             now = System.currentTimeMillis()
@@ -257,7 +260,7 @@ fun GameScreen(
         if (isMyTurn) {
             val clean = wordInput.trim().lowercase()
             if (clean.isEmpty()) {
-                showGiveUpConfirm = true
+                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             } else {
                 onSubmitWord(clean)
                 wordInput = ""
@@ -305,14 +308,13 @@ fun GameScreen(
                         )
                     }
                     Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(
-                        progress = { smoothGameFraction },
-                        strokeCap = StrokeCap.Round,
-                        color = WordDuelWarn,
+                    ArcadeSegmentedBar(
+                        progress = smoothGameFraction,
+                        fillColor = WordDuelWarn,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(6.dp),
+                            .height(9.dp),
                     )
                 }
             }
@@ -360,14 +362,13 @@ fun GameScreen(
                         )
                     }
                     Spacer(Modifier.height(6.dp))
-                    LinearProgressIndicator(
-                        progress = { smoothTurnFraction },
-                        strokeCap = StrokeCap.Round,
-                        color = timerColor,
+                    ArcadeSegmentedBar(
+                        progress = smoothTurnFraction,
+                        fillColor = timerColor,
                         trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(9.dp),
+                            .height(12.dp),
                     )
                 }
             }
@@ -1005,5 +1006,39 @@ private fun RoundBadge(number: Int, label: String) {
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Segmented retro-arcade energy bar matching .wd-arcade-bar on web. */
+@Composable
+private fun ArcadeSegmentedBar(
+    progress: Float,
+    fillColor: Color,
+    trackColor: Color,
+    modifier: Modifier = Modifier,
+) {
+    val clamped = progress.coerceIn(0f, 1f)
+    val dividerColor = Color.Black.copy(alpha = 0.30f)
+    Canvas(modifier = modifier.clip(RoundedCornerShape(4.dp))) {
+        val corner = CornerRadius(4.dp.toPx(), 4.dp.toPx())
+        drawRoundRect(color = trackColor, size = size, cornerRadius = corner)
+        if (clamped > 0f) {
+            drawRoundRect(
+                color = fillColor,
+                size = Size(size.width * clamped, size.height),
+                cornerRadius = corner,
+            )
+        }
+        val segmentStep = 10.dp.toPx()
+        val gap = 2.dp.toPx()
+        var x = segmentStep
+        while (x < size.width) {
+            drawRect(
+                color = dividerColor,
+                topLeft = Offset(x, 0f),
+                size = Size(gap, size.height),
+            )
+            x += segmentStep
+        }
     }
 }

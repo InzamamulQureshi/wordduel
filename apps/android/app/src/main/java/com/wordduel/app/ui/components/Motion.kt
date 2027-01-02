@@ -160,6 +160,22 @@ fun PulsingDot(
     )
 }
 
+/** Classic stepped retro arcade blink modifier for PRESS START / READY cues. */
+@Composable
+fun Modifier.arcadeBlink(periodMs: Int = 1100): Modifier {
+    val transition = rememberInfiniteTransition(label = "arcadeBlink")
+    val phase by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(periodMs, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "blinkPhase",
+    )
+    return this.alpha(if (phase < 0.55f) 1f else 0.25f)
+}
+
 /** Animated cycling ellipsis ("", ".", "..", "...") matching .wd-dots on web. */
 @Composable
 fun AnimatedWaitingDots(
@@ -241,7 +257,7 @@ fun ConfettiBurst(
 
     Canvas(modifier = modifier) {
         val globalT = progress.value
-        val corner = CornerRadius(2.5.dp.toPx(), 2.5.dp.toPx())
+        val corner = CornerRadius(1.dp.toPx(), 1.dp.toPx())
         pieces.forEach { p ->
             val localT = ((globalT - p.delayFraction) / p.durationFraction).coerceIn(0f, 1f)
             if (localT <= 0f || localT >= 1f) return@forEach

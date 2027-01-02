@@ -103,12 +103,12 @@ fun OverScreen(
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Card(
-                shape = RoundedCornerShape(28.dp),
+                shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
                 border = BorderStroke(
-                    width = if (shouldCelebrate) 1.5.dp else 1.dp,
+                    width = 2.dp,
                     color = if (shouldCelebrate) {
-                        winnerAccent.copy(alpha = 0.55f)
+                        winnerAccent.copy(alpha = 0.75f)
                     } else {
                         MaterialTheme.colorScheme.outlineVariant
                     },
@@ -268,7 +268,7 @@ fun OverScreen(
                             enabled = state.rematchStatus != RematchStatus.PENDING &&
                                 state.rematchStatus != RematchStatus.DECLINED,
                             interactionSource = rematchInteraction,
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                             colors = if (isRematchRequested) {
                                 ButtonDefaults.buttonColors(
@@ -312,7 +312,7 @@ fun OverScreen(
                         FilledTonalButton(
                             onClick = onMainMenu,
                             interactionSource = menuInteraction,
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(12.dp),
                             contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                             modifier = Modifier
                                 .weight(1f)

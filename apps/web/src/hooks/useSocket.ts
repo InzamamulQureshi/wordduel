@@ -27,13 +27,12 @@ interface UseSocketOptions {
   dispatch: React.Dispatch<GameAction>;
   onAccepted?: () => void;
   onPenalty?: () => void;
-  onGameOver?: (won: boolean) => void;
 }
 
-export function useSocket({ dispatch, onAccepted, onPenalty, onGameOver }: UseSocketOptions) {
+export function useSocket({ dispatch, onAccepted, onPenalty }: UseSocketOptions) {
   const socketRef = useRef<ClientSocket | null>(null);
-  const callbacksRef = useRef({ onAccepted, onPenalty, onGameOver });
-  callbacksRef.current = { onAccepted, onPenalty, onGameOver };
+  const callbacksRef = useRef({ onAccepted, onPenalty });
+  callbacksRef.current = { onAccepted, onPenalty };
 
   useEffect(() => {
     const socket: ClientSocket = io(resolveServerUrl(), {
@@ -115,7 +114,6 @@ export function useSocket({ dispatch, onAccepted, onPenalty, onGameOver }: UseSo
 
     socket.on('gameOver', (payload) => {
       dispatch({ type: 'GAME_OVER', payload });
-      callbacksRef.current.onGameOver?.(!payload.isSolo && !!payload.winner);
     });
 
     socket.on('actionError', ({ code, message }) => {
