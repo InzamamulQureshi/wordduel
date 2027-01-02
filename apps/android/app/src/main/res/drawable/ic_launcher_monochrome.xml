@@ -1,0 +1,14 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Clean monochrome silhouette for Android 13+ Material You themed icons -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M32,32L51,32A6,6 0,0 1,57 38L57,62A6,6 0,0 1,51 68L32,68A6,6 0,0 1,26 62L26,38A6,6 0,0 1,32 32z" />
+    <path
+        android:fillColor="#000000"
+        android:fillAlpha="0.65"
+        android:pathData="M59,36L74,36A6,6 0,0 1,80 42L80,66A6,6 0,0 1,74 72L59,72Z" />
+</vector>
