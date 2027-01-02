@@ -89,7 +89,7 @@ fun AboutDialog(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
             ) {
                 Surface(
-                    shape = RoundedCornerShape(14.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.primaryContainer,
                     contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
                     modifier = Modifier.size(44.dp),
@@ -108,7 +108,7 @@ fun AboutDialog(
                         style = MaterialTheme.typography.titleMedium,
                     )
                         Surface(
-                            shape = RoundedCornerShape(50),
+                            shape = RoundedCornerShape(6.dp),
                             color = MaterialTheme.colorScheme.tertiaryContainer,
                             contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                         ) {
@@ -131,7 +131,7 @@ fun AboutDialog(
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 // Build & Engine card (matches Web AboutDialog)
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
@@ -185,7 +185,7 @@ fun AboutDialog(
 
                 // Developer card
                 Surface(
-                    shape = RoundedCornerShape(18.dp),
+                    shape = RoundedCornerShape(10.dp),
                     color = MaterialTheme.colorScheme.surfaceContainer,
                     border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
                 ) {
@@ -271,9 +271,9 @@ fun AboutDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(50),
+                shape = RoundedCornerShape(8.dp),
             ) {
-                Text("Close", fontWeight = FontWeight.SemiBold)
+                Text("Close")
             }
         },
     )
