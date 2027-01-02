@@ -173,21 +173,6 @@ export function AboutDialog({ open, connected, onClose }: AboutDialogProps) {
               </a>
             </div>
           </div>
-
-          {/* Tip */}
-          <div
-            className="flex items-start gap-2 rounded-2xl p-3"
-            style={{
-              backgroundColor: 'var(--md-secondary-container)',
-              color: 'var(--md-on-secondary-container)',
-            }}
-          >
-            <Info className="mt-0.5 h-4 w-4 shrink-0" />
-            <p className="leading-relaxed">
-              This is a beta release of WordDuel 2.0 while the Android Material You app, global
-              leaderboards, and AI modes are under active development.
-            </p>
-          </div>
         </div>
 
         <div className="mt-5 flex justify-end">

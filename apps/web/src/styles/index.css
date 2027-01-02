@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
 :root {
-  /* Pixelify Sans (SIL OFL) — crisp pixel typeface with scanlines kept strictly behind UI cards */
+  /* Pixelify Sans for large retro-arcade display headings/HUD; Plus Jakarta Sans for razor-sharp small body text on 1x desktop screens */
   --font-display: "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
-  --font-sans: "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Default dark M3 tokens until JS seeds dynamic palette */
@@ -52,12 +52,12 @@ body {
   margin: 0;
   overflow-x: hidden;
   font-family: var(--font-sans);
-  font-size: 16px;
-  font-weight: 400;
-  font-synthesis: none;
-  letter-spacing: 0.02em;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
   background-color: var(--md-surface);
   color: var(--md-on-surface);
+  -webkit-font-smoothing: antialiased;
   transition: background-color 260ms ease, color 260ms ease;
 }
 
@@ -122,8 +122,8 @@ input.font-arcade {
     to bottom,
     transparent 0px,
     transparent 3px,
-    rgba(0, 0, 0, 0.045) 3px,
-    rgba(0, 0, 0, 0.045) 4px
+    rgba(0, 0, 0, 0.035) 3px,
+    rgba(0, 0, 0, 0.035) 4px
   );
 }
 
