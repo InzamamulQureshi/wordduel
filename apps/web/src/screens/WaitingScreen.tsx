@@ -86,7 +86,7 @@ export function WaitingScreen({
         </p>
 
         <div
-          className="font-mono-code wd-arcade-panel mx-auto mt-3 inline-block px-7 py-4 text-4xl font-bold tracking-[0.22em] select-all sm:text-6xl sm:tracking-[0.28em]"
+          className="font-arcade wd-arcade-panel mx-auto mt-3 inline-block px-7 py-4 text-4xl tracking-[0.22em] select-all sm:text-6xl sm:tracking-[0.28em]"
           style={{
             color: 'var(--wd-warn)',
             backgroundColor: 'var(--md-surface-container-highest)',

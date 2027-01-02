@@ -108,7 +108,7 @@ export function App() {
             <div className="min-w-0">
               <div className="flex items-center gap-2">
                 <h1
-                  className="truncate text-lg font-bold tracking-wider uppercase sm:text-2xl"
+                  className="font-arcade truncate text-lg tracking-wider uppercase sm:text-2xl"
                   style={{
                     textShadow: '0 0 18px color-mix(in srgb, var(--md-primary) 40%, transparent)',
                   }}
@@ -125,18 +125,6 @@ export function App() {
                   Beta
                 </span>
               </div>
-              <p
-                className="hidden items-center gap-2 truncate text-xs uppercase tracking-widest sm:flex"
-                style={{ color: 'var(--md-on-surface-variant)' }}
-              >
-                <span
-                  className={`inline-block h-2 w-2 rounded-xs ${state.connected ? 'animate-arcade-blink' : ''}`}
-                  style={{
-                    backgroundColor: state.connected ? 'var(--wd-go)' : 'var(--wd-danger)',
-                  }}
-                />
-                {state.connected ? 'Arcade Online • Word Chain' : 'Connecting...'}
-              </p>
             </div>
           </div>
 
@@ -323,7 +311,7 @@ export function App() {
             color: 'var(--md-on-surface-variant)',
           }}
         >
-          <span>WordDuel v{__APP_VERSION__} • Material You Arcade</span>
+          <span>WordDuel v{__APP_VERSION__}</span>
           <span className="animate-arcade-blink" style={{ color: 'var(--wd-warn)' }}>
             Insert word to play
           </span>

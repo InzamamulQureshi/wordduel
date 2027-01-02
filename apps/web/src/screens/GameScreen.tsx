@@ -420,7 +420,7 @@ export function GameScreen({
                 </div>
                 <div
                   key={`last-${state.lastWord}`}
-                  className="animate-fade-up mt-0.5 text-2xl font-bold tracking-wider uppercase [overflow-wrap:anywhere] sm:text-3xl"
+                  className="font-arcade animate-fade-up mt-0.5 text-2xl tracking-wider uppercase [overflow-wrap:anywhere] sm:text-3xl"
                 >
                   <span>{lastWordPrefix}</span>
                   <span
@@ -453,7 +453,7 @@ export function GameScreen({
                 }}
               >
                 <span className="text-[10px] font-bold uppercase opacity-80">Start</span>
-                <span className="font-mono-code text-2xl font-bold uppercase sm:text-3xl">
+                <span className="font-arcade text-2xl uppercase sm:text-3xl">
                   {state.expectedStart}
                 </span>
               </div>
@@ -568,7 +568,7 @@ export function GameScreen({
               type="submit"
               disabled={!isMyTurn}
               aria-label="Submit word"
-              className="wd-arcade-btn inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-5 py-3 text-sm font-bold tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-45 sm:px-6"
+              className="font-arcade wd-arcade-btn inline-flex shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-5 py-3 text-sm tracking-wider uppercase disabled:cursor-not-allowed disabled:opacity-45 sm:px-6"
               style={{
                 backgroundColor: isMyTurn ? 'var(--wd-go)' : 'var(--md-primary)',
                 color: isMyTurn ? 'var(--wd-on-go)' : 'var(--md-on-primary)',

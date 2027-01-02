@@ -1,9 +1,17 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Arcade";
+  src: url("/fonts/arcade.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  /* Pixelify Sans (Medium 500 base) — open-source SIL OFL drop-in for Pixel Purl Medium.
-     If you license PixelPurl.ttf locally, place it in apps/web/public/fonts/ and add @font-face above. */
-  --font-sans: "Pixel Purl", "Pixelify Sans", "JetBrains Mono", ui-monospace, monospace;
+  /* Crisp Arcade (1001fonts, non-commercial personal use) for titles/HUD + JetBrains Mono for readable body copy */
+  --font-display: "Arcade", "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Default dark M3 tokens until JS seeds dynamic palette */
@@ -53,11 +61,19 @@ body {
   overflow-x: hidden;
   font-family: var(--font-sans);
   font-weight: 500;
-  letter-spacing: 0.015em;
+  font-synthesis: none;
   background-color: var(--md-surface);
   color: var(--md-on-surface);
-  -webkit-font-smoothing: antialiased;
   transition: background-color 260ms ease, color 260ms ease;
+}
+
+h1,
+h2,
+.font-arcade {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.04em;
 }
 
 button,
@@ -67,11 +83,18 @@ textarea {
   font-family: var(--font-sans);
 }
 
+button.font-arcade,
+input.font-arcade {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-synthesis: none;
+}
+
 .font-mono-code {
   font-family: var(--font-mono);
 }
 
-/* Retro arcade grid + ambient Material You glow + gentle CRT scanlines */
+/* Retro arcade grid + ambient Material You glow */
 .wd-ambient-bg {
   position: relative;
   background-image: radial-gradient(
@@ -93,19 +116,19 @@ textarea {
   background-size: 100% 100%, 100% 100%, 100% 100%, 34px 34px, 34px 34px;
 }
 
-/* Ultra-subtle CRT scanline texture (non-interactive, crisp text preserved) */
+/* Subtle CRT scanlines placed BEHIND UI cards (z-index: 0) so text stays razor sharp */
 .wd-ambient-bg::after {
   content: "";
   position: fixed;
   inset: 0;
   pointer-events: none;
-  z-index: 40;
+  z-index: 0;
   background: repeating-linear-gradient(
     to bottom,
     transparent 0px,
     transparent 3px,
-    rgba(0, 0, 0, 0.055) 3px,
-    rgba(0, 0, 0, 0.055) 4px
+    rgba(0, 0, 0, 0.06) 3px,
+    rgba(0, 0, 0, 0.06) 4px
   );
 }
 

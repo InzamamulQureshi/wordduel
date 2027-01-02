@@ -191,31 +191,29 @@ private fun WordDuelAppContent(
                                     )
                                 }
                             }
-                            Column {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            ) {
                                 Text(
                                     text = "WORDDUEL",
                                     style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.Bold,
                                     maxLines = 1,
+                                    softWrap = false,
                                     overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f, fill = false),
                                 )
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                Surface(
+                                    shape = RoundedCornerShape(6.dp),
+                                    color = WordDuelWarn,
+                                    contentColor = Color(0xFF1C1917),
                                 ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(6.dp)
-                                            .clip(RoundedCornerShape(2.dp))
-                                            .background(if (state.connected) WordDuelGo else WordDuelWarn)
-                                            .arcadeBlink(),
-                                    )
                                     Text(
-                                        text = if (state.connected) "ARCADE BETA" else "CONNECTING...",
+                                        text = "BETA",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = WordDuelWarn,
-                                        fontWeight = FontWeight.Bold,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                         maxLines = 1,
+                                        softWrap = false,
                                     )
                                 }
                             }

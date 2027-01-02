@@ -63,7 +63,7 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
               Final Score
             </div>
             <div
-              className="font-mono-code animate-winner-pop mt-1 text-5xl font-bold"
+              className="font-arcade animate-winner-pop mt-1 text-5xl"
               style={{
                 color: 'var(--wd-warn)',
                 textShadow: '0 0 20px color-mix(in srgb, var(--wd-warn) 50%, transparent)',
@@ -81,7 +81,7 @@ export function OverScreen({ state, onRematch, onMainMenu }: OverScreenProps) {
               {result.draw ? 'Match Result' : 'Winner'}
             </div>
             <div
-              className="animate-winner-pop mt-1 break-words text-4xl font-bold uppercase tracking-wider sm:text-5xl"
+              className="font-arcade animate-winner-pop mt-1 break-words text-4xl uppercase tracking-wider sm:text-5xl"
               style={{
                 color: winnerAccent,
                 textShadow: `0 0 22px color-mix(in srgb, ${winnerAccent} 50%, transparent)`,

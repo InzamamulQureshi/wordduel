@@ -116,8 +116,6 @@ export function AboutDialog({ open, connected, onClose }: AboutDialogProps) {
               className="mt-2.5 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5"
               style={{ color: 'var(--md-on-surface-variant)' }}
             >
-              <dt className="font-semibold">Web Build</dt>
-              <dd className="text-right font-mono-code">v{__APP_VERSION__} (Material You)</dd>
               <dt className="font-semibold">Server Status</dt>
               <dd
                 className="text-right font-semibold"
@@ -133,8 +131,6 @@ export function AboutDialog({ open, connected, onClose }: AboutDialogProps) {
                   </dd>
                 </>
               )}
-              <dt className="font-semibold">Architecture</dt>
-              <dd className="text-right">React 19 + Fastify 5 + Socket.IO</dd>
             </dl>
           </div>
 
@@ -152,11 +148,7 @@ export function AboutDialog({ open, connected, onClose }: AboutDialogProps) {
             </div>
             <p className="mt-2 leading-relaxed" style={{ color: 'var(--md-on-surface-variant)' }}>
               Created by{' '}
-              <strong style={{ color: 'var(--md-on-surface)' }}>Inzamamul Qureshi</strong>. WordDuel
-              started as a first-year Java CLI mini-project using{' '}
-              <span className="font-mono-code">Scanner</span> and{' '}
-              <span className="font-mono-code">HashSet</span>, then evolved into a real-time
-              multiplayer web &amp; mobile game.
+              <strong style={{ color: 'var(--md-on-surface)' }}>Inzamamul Qureshi</strong>.
             </p>
             <div
               className="mt-2.5 flex items-center justify-between pt-2"

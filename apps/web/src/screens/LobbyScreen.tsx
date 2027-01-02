@@ -4,7 +4,7 @@ import type {
   JoinRoomPayload,
   StartSoloPayload,
 } from '@wordduel/shared';
-import { BookOpen, ChevronDown, Flame, Sparkles, Swords, Trophy, User, Users } from 'lucide-react';
+import { BookOpen, ChevronDown, Flame, Swords, Trophy, User, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 const SAVED_NAME_KEY = 'wordduel_name';
@@ -20,10 +20,10 @@ interface LobbyScreenProps {
 }
 
 const SCORING_TIERS = [
-  { len: '2–4 letters', pts: '1 pt' },
-  { len: '5 letters', pts: '3 pts (+1 bonus)' },
-  { len: '6 letters', pts: '4 pts (+1 bonus)' },
-  { len: '7+ letters', pts: '(len − 3) + 3 bonus' },
+  { len: '2-4 letters', pts: '1 pt' },
+  { len: '5 letters', pts: '3 pts (+1)' },
+  { len: '6 letters', pts: '4 pts (+1)' },
+  { len: '7+ letters', pts: '(len-3) + 3' },
 ];
 
 export function LobbyScreen({
@@ -166,11 +166,11 @@ export function LobbyScreen({
         <h3 className="font-bold tracking-widest uppercase" style={{ color: 'var(--md-primary)' }}>
           3. Scoring Formula
         </h3>
-        <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <div className="mt-2 flex flex-col gap-2">
           {SCORING_TIERS.map((tier) => (
             <div
               key={tier.len}
-              className="flex items-center justify-between rounded-xl px-3 py-2"
+              className="flex items-center justify-between gap-2 rounded-xl px-3 py-2 whitespace-nowrap"
               style={{
                 backgroundColor: 'var(--md-surface-container-highest)',
                 border: '1px solid var(--md-outline-variant)',
@@ -218,25 +218,7 @@ export function LobbyScreen({
         }}
       >
         <div className="space-y-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-0.5 text-[11px] font-bold tracking-widest uppercase"
-              style={{
-                backgroundColor: 'var(--md-primary-container)',
-                color: 'var(--md-on-primary-container)',
-              }}
-            >
-              <Sparkles className="h-3.5 w-3.5" style={{ color: 'var(--wd-warn)' }} />
-              Retro Arcade Edition
-            </span>
-            <span
-              className="animate-arcade-blink text-xs font-bold tracking-widest uppercase"
-              style={{ color: 'var(--wd-go)' }}
-            >
-              ● Press Start
-            </span>
-          </div>
-          <h2 className="animate-marquee-float text-2xl font-bold tracking-wider uppercase sm:text-3xl lg:text-4xl">
+          <h2 className="font-arcade animate-marquee-float text-2xl tracking-wider uppercase sm:text-3xl lg:text-4xl">
             Chain Fast. Score Big.
           </h2>
           <p className="text-xs sm:text-sm" style={{ color: 'var(--md-on-surface-variant)' }}>
@@ -257,7 +239,7 @@ export function LobbyScreen({
               <Trophy className="h-3 w-3" style={{ color: 'var(--wd-warn)' }} />
               Best
             </span>
-            <span className="font-mono-code text-xl font-bold sm:text-2xl">{pbScore}</span>
+            <span className="font-arcade text-xl sm:text-2xl">{pbScore}</span>
           </div>
           <div
             className="wd-arcade-panel flex flex-1 flex-col items-center px-4 py-2.5 sm:min-w-[112px] sm:flex-none"
@@ -271,7 +253,7 @@ export function LobbyScreen({
               <Flame className="h-3 w-3" />
               Chain
             </span>
-            <span className="font-mono-code text-xl font-bold sm:text-2xl">{pbChain}</span>
+            <span className="font-arcade text-xl sm:text-2xl">{pbChain}</span>
           </div>
         </div>
       </section>

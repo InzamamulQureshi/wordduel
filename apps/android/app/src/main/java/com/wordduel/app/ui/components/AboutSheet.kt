@@ -184,10 +184,6 @@ fun AboutDialog(
                                 mono = true,
                             )
                         }
-                        InfoRow(
-                            label = "Architecture",
-                            value = "Compose M3 + Fastify + Socket.IO",
-                        )
                     }
                 }
 
@@ -220,7 +216,7 @@ fun AboutDialog(
                             )
                         }
                         Text(
-                            text = "Created by Inzamamul Qureshi. WordDuel started as a first-year Java CLI mini-project using Scanner and HashSet, then evolved into a real-time multiplayer web & Android game.",
+                            text = "Created by Inzamamul Qureshi.",
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
