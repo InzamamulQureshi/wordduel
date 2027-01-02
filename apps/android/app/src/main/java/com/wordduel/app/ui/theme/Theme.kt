@@ -27,6 +27,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -334,99 +335,117 @@ private val AmberLight = lightColorScheme(
     outlineVariant = Color(0xFFD1C5B4),
 )
 
-// Arcade (1001fonts, non-commercial personal use) bundled in res/font/arcade.ttf for crisp display titles/HUD,
-// paired with crisp Monospace for small readable body copy and Unicode symbols.
-val ArcadeDisplayFont = FontFamily(
-    Font(R.font.arcade, FontWeight.Normal),
+// Pixelify Sans (SIL OFL) bundled in res/font/ — crisp pixel typography with scanlines strictly behind cards.
+val PixelArcadeFont = FontFamily(
+    Font(R.font.pixelify_sans_regular, FontWeight.Normal),
+    Font(R.font.pixelify_sans_medium, FontWeight.Medium),
+    Font(R.font.pixelify_sans_semibold, FontWeight.SemiBold),
+    Font(R.font.pixelify_sans_bold, FontWeight.Bold),
+    Font(R.font.pixelify_sans_bold, FontWeight.ExtraBold),
 )
+
+private val NoFontPadding = PlatformTextStyle(includeFontPadding = false)
 
 private val WordDuelTypography = Typography(
     displaySmall = TextStyle(
-        fontFamily = ArcadeDisplayFont,
-        fontSize = 34.sp,
+        fontFamily = PixelArcadeFont,
+        fontSize = 36.sp,
         lineHeight = 40.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 1.5.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 1.sp,
+        platformStyle = NoFontPadding,
     ),
     headlineLarge = TextStyle(
-        fontFamily = ArcadeDisplayFont,
-        fontSize = 28.sp,
+        fontFamily = PixelArcadeFont,
+        fontSize = 30.sp,
         lineHeight = 34.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 1.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.3.sp,
+        platformStyle = NoFontPadding,
     ),
     headlineMedium = TextStyle(
-        fontFamily = ArcadeDisplayFont,
-        fontSize = 24.sp,
+        fontFamily = PixelArcadeFont,
+        fontSize = 26.sp,
         lineHeight = 30.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 0.8.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.2.sp,
+        platformStyle = NoFontPadding,
     ),
     headlineSmall = TextStyle(
-        fontFamily = ArcadeDisplayFont,
-        fontSize = 20.sp,
+        fontFamily = PixelArcadeFont,
+        fontSize = 22.sp,
         lineHeight = 26.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 0.6.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.2.sp,
+        platformStyle = NoFontPadding,
     ),
     titleLarge = TextStyle(
-        fontFamily = ArcadeDisplayFont,
-        fontSize = 19.sp,
-        lineHeight = 25.sp,
-        fontWeight = FontWeight.Normal,
-        letterSpacing = 0.6.sp,
+        fontFamily = PixelArcadeFont,
+        fontSize = 20.sp,
+        lineHeight = 24.sp,
+        fontWeight = FontWeight.Bold,
+        letterSpacing = 0.2.sp,
+        platformStyle = NoFontPadding,
     ),
     titleMedium = TextStyle(
-        fontFamily = ArcadeDisplayFont,
+        fontFamily = PixelArcadeFont,
+        fontSize = 18.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.SemiBold,
+        letterSpacing = 0.3.sp,
+        platformStyle = NoFontPadding,
+    ),
+    titleSmall = TextStyle(
+        fontFamily = PixelArcadeFont,
+        fontSize = 15.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.SemiBold,
+        platformStyle = NoFontPadding,
+    ),
+    bodyLarge = TextStyle(
+        fontFamily = PixelArcadeFont,
         fontSize = 16.sp,
         lineHeight = 22.sp,
         fontWeight = FontWeight.Normal,
-        letterSpacing = 0.5.sp,
-    ),
-    titleSmall = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        fontWeight = FontWeight.Bold,
-    ),
-    bodyLarge = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontSize = 15.sp,
-        lineHeight = 22.sp,
-        fontWeight = FontWeight.Medium,
+        platformStyle = NoFontPadding,
     ),
     bodyMedium = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontSize = 13.sp,
-        lineHeight = 19.sp,
-        fontWeight = FontWeight.Medium,
+        fontFamily = PixelArcadeFont,
+        fontSize = 14.5.sp,
+        lineHeight = 20.sp,
+        fontWeight = FontWeight.Normal,
+        platformStyle = NoFontPadding,
     ),
     bodySmall = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontSize = 11.5.sp,
-        lineHeight = 16.sp,
-        fontWeight = FontWeight.Medium,
-    ),
-    labelLarge = TextStyle(
-        fontFamily = FontFamily.Monospace,
+        fontFamily = PixelArcadeFont,
         fontSize = 13.sp,
         lineHeight = 18.sp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.Normal,
+        platformStyle = NoFontPadding,
+    ),
+    labelLarge = TextStyle(
+        fontFamily = PixelArcadeFont,
+        fontSize = 14.sp,
+        lineHeight = 18.sp,
+        fontWeight = FontWeight.Medium,
         letterSpacing = 0.3.sp,
+        platformStyle = NoFontPadding,
     ),
     labelMedium = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontSize = 11.sp,
+        fontFamily = PixelArcadeFont,
+        fontSize = 12.sp,
         lineHeight = 16.sp,
-        fontWeight = FontWeight.Bold,
+        fontWeight = FontWeight.Medium,
         letterSpacing = 0.4.sp,
+        platformStyle = NoFontPadding,
     ),
     labelSmall = TextStyle(
-        fontFamily = FontFamily.Monospace,
-        fontSize = 10.sp,
+        fontFamily = PixelArcadeFont,
+        fontSize = 11.sp,
         lineHeight = 14.sp,
-        fontWeight = FontWeight.Bold,
-        letterSpacing = 0.5.sp,
+        fontWeight = FontWeight.Medium,
+        letterSpacing = 0.4.sp,
+        platformStyle = NoFontPadding,
     ),
 )
 
@@ -489,7 +508,7 @@ fun WordDuelAmbientBackdrop(content: @Composable () -> Unit) {
     val tertiaryGlow = MaterialTheme.colorScheme.tertiary.copy(alpha = 0.14f)
     val scanTint = MaterialTheme.colorScheme.primary.copy(alpha = 0.06f)
     val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.055f)
-    val scanlineColor = Color.Black.copy(alpha = 0.065f)
+    val scanlineColor = Color.Black.copy(alpha = 0.045f)
 
     val driftTransition = rememberInfiniteTransition(label = "ambientDrift")
     val drift by driftTransition.animateFloat(

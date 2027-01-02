@@ -105,27 +105,14 @@ export function App() {
             >
               <Swords className="h-5 w-5" />
             </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <h1
-                  className="font-arcade truncate text-lg tracking-wider uppercase sm:text-2xl"
-                  style={{
-                    textShadow: '0 0 18px color-mix(in srgb, var(--md-primary) 40%, transparent)',
-                  }}
-                >
-                  WordDuel
-                </h1>
-                <span
-                  className="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tracking-widest uppercase sm:px-2"
-                  style={{
-                    backgroundColor: 'var(--wd-warn)',
-                    color: '#1c1917',
-                  }}
-                >
-                  Beta
-                </span>
-              </div>
-            </div>
+            <h1
+              className="font-arcade min-w-0 truncate text-xl leading-none tracking-wider uppercase sm:text-3xl"
+              style={{
+                textShadow: '0 0 18px color-mix(in srgb, var(--md-primary) 35%, transparent)',
+              }}
+            >
+              WordDuel
+            </h1>
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">

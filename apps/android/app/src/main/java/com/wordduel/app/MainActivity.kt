@@ -191,32 +191,13 @@ private fun WordDuelAppContent(
                                     )
                                 }
                             }
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            ) {
-                                Text(
-                                    text = "WORDDUEL",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    maxLines = 1,
-                                    softWrap = false,
-                                    overflow = TextOverflow.Ellipsis,
-                                    modifier = Modifier.weight(1f, fill = false),
-                                )
-                                Surface(
-                                    shape = RoundedCornerShape(6.dp),
-                                    color = WordDuelWarn,
-                                    contentColor = Color(0xFF1C1917),
-                                ) {
-                                    Text(
-                                        text = "BETA",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                        maxLines = 1,
-                                        softWrap = false,
-                                    )
-                                }
-                            }
+                            Text(
+                                text = "WORDDUEL",
+                                style = MaterialTheme.typography.titleLarge,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis,
+                            )
                         }
                     },
                     actions = {

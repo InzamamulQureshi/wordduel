@@ -4,6 +4,16 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+val keystorePath = System.getenv("KEYSTORE_FILE")
+val keystorePassword = System.getenv("KEYSTORE_PASSWORD")
+val signingKeyAlias = System.getenv("KEY_ALIAS")
+val signingKeyPassword = System.getenv("KEY_PASSWORD")
+val hasPersistentSigning = !keystorePath.isNullOrBlank() &&
+    !keystorePassword.isNullOrBlank() &&
+    !signingKeyAlias.isNullOrBlank() &&
+    !signingKeyPassword.isNullOrBlank() &&
+    file(keystorePath).exists()
+
 android {
     namespace = "com.wordduel.app"
     compileSdk = 35
@@ -12,8 +22,8 @@ android {
         applicationId = "com.wordduel.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 10
-        versionName = "2.0.0-beta.10"
+        versionCode = 11
+        versionName = "2.0.0"
 
         buildConfigField(
             "String",
@@ -22,9 +32,25 @@ android {
         )
     }
 
+    signingConfigs {
+        if (hasPersistentSigning) {
+            create("stable") {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePassword
+                keyAlias = signingKeyAlias
+                keyPassword = signingKeyPassword
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false
+            signingConfig = if (hasPersistentSigning) {
+                signingConfigs.getByName("stable")
+            } else {
+                signingConfigs.getByName("debug")
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro",
